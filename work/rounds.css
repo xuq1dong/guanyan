@@ -1,0 +1,38 @@
+.roundbar{padding:10px 20px 14px;background:#13212a;color:#c9deea;font-size:13px;border-bottom:1px solid var(--line)}
+.roundbar .link,.round-jump .btn,.roundbar .btn{color:var(--primary)}
+.roundbar .btn{min-height:30px}
+.roundmeter{display:flex;gap:4px;margin-top:12px}
+.roundmeter i{height:5px;border-radius:4px;flex:1;background:#30414d}
+.roundmeter i.here{background:#acd8df}
+.roundmeter i.ok{background:var(--mint)}
+.roundmeter i.again{background:#f4b77a}
+.round-jump{display:flex;align-items:center;justify-content:space-between;margin-top:12px;color:#cfdee8;border-bottom:1px solid var(--line);padding-bottom:12px;font-size:13px}
+.rounds .hint{margin:12px 0}
+.roundtopics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:8px}
+.roundtopic{display:block;padding:16px 14px;text-align:left;background:#18242e;border:1px solid #2c414f;border-radius:11px;transition:background .15s ease}
+.roundtopic:hover{background:#173830;border-color:#487e70}
+.roundtopic strong{display:block;color:#e1f1f1;font-size:14px;font-weight:570}
+.roundtopic:first-child strong{color:var(--primary)}
+.roundtopic small,.attempt small{display:block;font-size:12px;color:#a6bbc9;margin-top:6px;line-height:1.55}
+.attempts{padding-top:12px}
+.attempt{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.8fr) 22px;gap:14px;align-items:center;justify-items:start;text-align:left;width:100%;padding:12px 8px;border-top:1px solid var(--line)}
+.attempt:hover{background:#1b2630}
+.attempt span{min-width:0;overflow-wrap:anywhere}
+.attempt span.small{font-size:12px;color:#b1bfcb}
+.attempt .small b{margin-left:4px}
+.attempt b{font-size:13px;font-weight:550}
+.attempt .ico{color:var(--muted)}
+@media(max-width:600px){
+.roundtopics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.roundtopic{padding:12px 9px}
+.roundtopic:first-child{grid-column:span 2}
+.roundtopic strong{font-size:13px}
+.roundbar{padding-inline:12px}
+.roundbar .between>*,.roundbar .inline .btn,.roundbar .inline .link{font-size:12px}
+.roundbar .inline{gap:7px}
+.roundbar .btn .ico,.resulthead [data-a="roundMenu"] .ico{display:none}
+.attempt{grid-template-columns:minmax(0,.75fr) minmax(0,1.65fr) 16px;gap:5px;padding:10px 0}
+.attempt .small b{margin:4px 0 0;display:block;font-size:12px}
+.rounds .practice-head .between{font-size:12px}
+.resulthead:has([data-a="roundMenu"]){flex-wrap:wrap}
+}

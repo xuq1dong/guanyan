@@ -1,0 +1,41 @@
+.practice-head{padding:14px 16px;border:1px solid #293943;border-radius:12px;background:#141e25}
+.practice-head .between{font-size:14px;color:#dbe7ee}
+.practice-head .between b{color:var(--mint)}
+.practice-head .hint{font-size:12px;margin:6px 0 0}
+.practice-meter{background:#273742;border-radius:3px;height:5px;margin:12px 0 10px;overflow:hidden}
+.practice-meter i{display:block;background:var(--primary);height:100%}
+.practice-tags{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.practice-tags button{font-size:12px;padding:7px 10px;border:1px solid #33404b;border-radius:8px;color:#ccd8e1}
+.practice-tags button.chosen,.practice-tags button:hover{background:#1d3935;border-color:#37725f;color:#90f4d0}
+.practice-key{display:flex;gap:16px;justify-content:flex-end;color:#bbc7d0;font-size:12px}
+.practice-key span:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+.practice .drillgrid{margin:10px 0 18px}
+.practice .drillgrid .tried{color:var(--primary);background:#17302d;border-color:#315247}
+.practice .drillgrid .revisit{color:#ffd697;background:#352d24;border-color:#69563d}
+.practice .drillgrid button.current{box-shadow:inset 0 0 0 1px #bde0e7}
+.backup-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid #2d4048;background:#132329;border-radius:10px;font-size:13px;margin-bottom:14px}
+.backup-line small{display:block;color:var(--muted);margin-top:5px}
+.backup-line button.link{flex:none;color:var(--primary)}
+.scorepair,.scoregrid>div{display:grid;align-items:center;font-size:13px;color:#c5d4dd;gap:6px}
+.scorepair{grid-template-columns:1fr 1fr}
+.scorepair strong{display:block;color:#f0f8fc;font-size:21px;margin-top:6px;font-variant-numeric:tabular-nums}
+.scorecard h3{margin:18px 0 9px;font-size:15px}
+.scorecard .hint{margin:10px 0}
+.scoregrid>div{grid-template-columns:1fr .5fr 1fr;border-bottom:1px solid var(--line);padding:10px;text-align:right}
+.scoregrid>div>:first-child{text-align:left}
+.scoregrid>div:first-child{background:#19262e;color:#a6bcc9;font-size:12px}
+.scorecard .scoreitem{grid-template-columns:1fr 1.5fr 1fr}
+.scoreitem span:last-child{text-align:right;justify-self:end;font-size:13px}
+.scorecard .attempts{padding:0}
+.scorecard .study-tabs{grid-template-columns:1fr 1fr}
+@media(max-width:500px){
+.scorecard .practice-head{padding:12px 9px}
+.scorecard .practice-head .between,.scoregrid>div,.scorepair,.scoreitem span:last-child{font-size:12px}
+.scoregrid>div{padding-inline:3px;grid-template-columns:1.2fr .5fr 1.3fr}
+.practice .modalfoot{flex-wrap:nowrap}
+.practice .modalfoot .ico{display:none}
+.practice .modalfoot button{padding-inline:7px;font-size:12px}
+.practice .drillgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.practice-tags{gap:5px}
+.practice-tags button{padding:6px 8px}
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>掼研 | 同牌换边实测</title>
+<style>
+*{box-sizing:border-box}
+:root{--accent:#106854;--rl:#158866;--ink:#172a2b;--gy:#4467b3;--dim:#556964;--rule:#dfe6e2}
+body{margin:0;background:#f4f6f3;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1180px;width:94%;margin:auto}
+header{background:#102e2a;color:#fff;padding:26px 0 32px}
+header .bar{color:#92dbc1;letter-spacing:.04em;font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.35;margin:25px 0 8px}h2,h3,p{margin:0}h2{font-size:20px}h3{font-size:16px}
+header p{max-width:860px;color:#c2d5d1}a{color:var(--accent);text-underline-offset:3px}header a{color:white}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+section,.box{border:1px solid var(--rule);border-radius:14px;background:white;padding:22px}
+section{margin-top:18px}
+.box b{display:block;font-size:32px;font-weight:620;letter-spacing:-.03em;line-height:1.4;margin-top:12px}
+b em{color:var(--gy);font-style:normal}
+.small,.box p,.legend,footer{font-size:13px;color:var(--dim)}
+.box .line{height:8px;display:flex;margin:14px 0;border-radius:4px;overflow:hidden;background:var(--gy)}
+.line i{background:var(--rl)}
+.flex{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rl{color:var(--rl)}.gy{color:var(--gy)}
+.label{font-size:12px;font-weight:600;background:#eff5f1;color:var(--accent);padding:3px 8px;border-radius:5px}
+button,select{cursor:pointer;background:white;font:inherit;border:1px solid #cdd8d3;border-radius:7px;padding:7px 11px;color:var(--ink)}
+button:hover,select:hover{border-color:var(--rl)}
+button.on,.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:12px 0}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;font-weight:500;color:var(--dim);background:#f4f7f5}
+.nums td{font-weight:550}
+.note{padding:12px 14px;background:#eff6f2;color:#255649;border-radius:8px;margin-top:12px;font-size:14px}
+.focusheadline{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.focusheadline select{margin-left:auto;font-size:13px}
+.focushead{margin:16px 0 6px}
+.focushead button{font-size:14px}
+.holdbar{display:inline-block;background:#e6eeed;width:min(15vw,160px);height:8px;border-radius:5px;margin-right:10px;overflow:hidden}
+.holdbar i{display:block;height:100%;background:var(--rl)}
+.holdbar.other i{background:var(--gy)}
+.fieldtest td:last-child{font-weight:600}
+.fieldtest{margin-bottom:16px}
+.footcompare{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--rule)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details p,p+p{margin-top:8px}
+#filters{margin:15px 0}
+#select{max-width:100%;font-size:14px}
+#idx{max-width:100%}
+.case{padding:15px 16px;border:1px solid var(--rule);background:#fafcfb;border-radius:10px}
+.hand{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.hand label{flex-shrink:0;min-width:82px;color:var(--dim);font-size:13px}
+.hand span{font-size:16px;font-weight:600;background:white;min-width:38px;display:inline-flex;justify-content:center;align-items:center;border:1px solid #d5dfd9;padding:5px 6px;border-radius:5px}
+.red{color:#c43c40}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:15px 0}
+.panels div{border-top:3px solid var(--rl);padding:12px 14px;background:#f1f8f5}
+.panels div+div{border-color:var(--gy);background:#f2f5fc}
+.panels b{font-size:21px;display:block;margin:4px 0}
+.panels p{font-size:13px}
+.log{max-height:300px;overflow:auto}
+.log td,.log th{text-align:left;font-size:13px}
+.log th{position:sticky;top:0}
+.log td:nth-child(4){white-space:normal;min-width:110px}
+.log td:last-child{white-space:nowrap}
+.quietlog{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;margin:10px 0;color:var(--dim)}
+.quietlog input{accent-color:var(--rl)}
+.quietlog:has(input:checked)+.log .answer{visibility:hidden}
+.quietlog:has(input:checked)+.log td:nth-child(3):before{content:'已隐藏';color:var(--dim)}
+ul{padding-left:22px}li{margin:7px 0}
+footer{padding:24px 2px 38px}
+@media(max-width:800px){.boxes{grid-template-columns:1fr}.box b{font-size:26px}.box,section{padding:15px}.panels{gap:7px}.panels div{padding:10px}.panels b{font-size:17px}body{font-size:14px}#filters{gap:7px}button{padding:6px 9px}.box b{margin-top:5px}.box .line{margin:9px 0}}
+</style></head>
+<body>
+<header><div><div class="bar">掼研 LAB　/　引擎对照实验 <a href="http://127.0.0.1:18765/" target="_blank" rel="noopener">打开掼研 AI 版 ↗</a></div>
+<h1>同一副牌，交换两队再打一次</h1>
+<p>guandan-rl v1.16.2 对阵掼研首版。每副固定四家手牌和轮到谁出，两个引擎交换整队控制权，分别打到本副结束。两组暗牌实验都只允许玩家使用当时能知道的信息。</p></div></header>
+<main><div class="boxes" id="cards"></div>
+<section class="fieldtest">
+<div class="focusheadline"><h2>掼研 AI 版怎样选引擎</h2><span class="label">另取 400 个新残局</span>
+<select id="srcFilter" aria-label="按残局生成策略分组"><option value="all">全部新残局</option><option value="rule">规则策略产生</option><option value="network">神经网络产生</option></select></div>
+<p>训练题库以外的同一批牌，每副只测第一步。先在暗牌下做决定，再揭牌核对。若后续都以明牌最优方式出牌，第一步拿到的净升级等于最优值，就算命中。并列最优都算，不代表整副胜率。</p>
+<div class="row focushead"><button id="nohistory">只有手录局面</button><button id="history">有完整公开牌谱</button><button id="estimates">比较分牌假设</button></div>
+<p class="small" id="observation"></p>
+<div class="scroll"><table><thead><tr><th>首步选择依据</th><th>命中 / 全部</th><th>有得分差的牌局中命中</th><th>平均少拿的级数 ↓</th></tr></thead><tbody id="holdout"></tbody></table></div>
+<div id="heldNote" class="note"></div>
+<details><summary>看结论前需要知道什么</summary>
+<p>只看当前局面时，两套程序都拿到自己的手牌、当前桌面与座位、各家余牌数和级牌等信息，去除之前已出牌和过牌记录。guandan-rl 的完整历史补牌器不适合缺少历史的中途局面，集成版此时只取网络估值供参考。</p>
+<p>有公开牌谱时，掼研首版模拟扣除全部已出牌，不对动作顺序建模。网络与官方搜索额外利用公开动作和过牌顺序。该对照反映完整流程的效果，不能把差异全部归因于某个单一算法。</p>
+<p>分牌对照独立于正式首选。模型按持牌估计抽样 2,048 次。均匀分牌不超过 2,048 种时遍历，否则也抽 2,048 次。每种分法都按明牌最优应对算到结束，比较平均净升级。分牌对照和官方搜索不共享排序规则。</p>
+<p>生成时的规则策略和神经网络策略各占一半。两组都只抽取四家尚未出完、合计剩 10 到 14 张、可选动作不少于两种的时刻。按数据来源分层，对独立发牌进行 20,000 次配对重抽，区间反映样本波动。实验不能替代真人牌谱和不同搭档的测试。</p></details>
+<p class="footcompare small" id="auditInfo"></p>
+</section>
+<section><div class="flex"><h2>打到结束，谁为团队赢得更多级数？</h2><span class="legend">正数代表 guandan-rl 占优</span></div>
+<div class="scroll"><table class="nums"><thead><tr><th>测试组</th><th>独立牌局</th><th>头游次数 · RL / 掼研</th><th>双上次数 · RL / 掼研</th><th>换边合计 · RL 胜 / 平 / 负</th><th>RL 每局净升级</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="small" id="bands"></div><p class="note" id="supp"></p>
+<h3>扩大起手候选后，换一批分牌还有效吗？</h3>
+<div class="scroll"><table><thead><tr><th>核对方法</th><th>每手补牌</th><th>扩大候选后平均变化</th><th>配对 95% 区间</th></tr></thead><tbody id="wideRows"></tbody></table></div>
+<p id="wideNote"></p>
+<p class="small">逐组保留一个代表出法，未遍历相同牌型的所有花色和配牌。只用掼研的后续出牌策略打分，原首选和新首选共用相同的验证分牌。这里不衡量换边对战胜率，也没有重新训练模型。</p>
+<details><summary>只比较 12 个候选，会漏掉哪些出法？</summary>
+<p id="coverage"></p><p id="ablation"></p>
+<p>起手对照沿用同一批随机分牌，保留原来 12 个候选，把缺少的 guandan-rl 首选作为第 13 个候选。这里比较原模拟器如何评价这手牌，没有重跑之后的整副对战。结果不能单独解释双方的头游差距。</p>
+</details></section>
+<section>
+<h2>只看第一步，哪边选得更好？</h2>
+<p class="small">两边先在暗牌下选一步，再揭开四家手牌，假定之后双方都打最优。这里的损失是相对明牌最优值少拿的级数，实际对战中各家仍然看不到暗牌。</p>
+<div class="scroll"><table><thead><tr><th>暗牌残局</th><th>数量</th><th class="rl">RL 命中</th><th class="gy">掼研命中</th><th>RL 更优 / 同分 / 掼研更优</th><th>RL 平均损失</th><th>掼研平均损失</th></tr></thead><tbody id="first"></tbody></table></div>
+<p class="small" id="speed"></p>
+</section>
+<section>
+<div class="flex"><h2>逐副复盘</h2><span class="small">起始的行动方统一标为「我」，每次交换整队。</span></div>
+<div class="row" id="filters"><button id="end">暗牌残局</button><button id="full">从 27 张起打 · 500 次</button><button id="extra">相同起手 · 100 次</button>
+<select id="filter" aria-label="按结论筛选"><option value="all">全部牌局</option><option value="better">RL 首步更优</option><option value="worse">掼研首步更优</option><option value="tie">不同选择但同分</option><option value="same">同一出法</option></select></div>
+<div class="flex" style="margin-bottom:13px"><select aria-label="选择牌例" id="idx"></select><div class="row"><button id="prev">上一副</button><button id="next">下一副</button><button id="export" class="primary">导出掼研牌局</button></div></div>
+<div id="quiz"></div>
+<p id="practice" class="note"></p>
+<p class="small" style="margin-top:12px">导出的 JSON 可从掼研「我的牌谱」导入，只包含决策时可知的信息、抽样次数及种子。下方牌局按实际对战顺序显示，已出完的人会跳过。</p>
+</section>
+<section><h2>怎样看这组数字</h2>
+<ul id="methods"></ul>
+<details><summary>复测方法、抽样和限制</summary>
+<p>明牌组复用掼研首版基准，发牌随机种子 23885，四家各 3 张，轮流改变级牌。guandan-rl 在统一单副计分下，逐个核算掼研合法出法的得分，并另核对它自己的最大值。共同正确的局面也可能存在多个同分动作。</p>
+<p>暗牌组从两副完整牌开始，一半先用 guandan-rl 内置规则策略走到残局，一半用其无额外搜索的神经网络。只取四家都没走完、合计剩 10–14 张、当前有至少两个候选的节点，每副只选一次。这样能比较选择，但排除了被迫过牌、已有头游等局面。每个种子选一个局面，按出牌策略分组抽取。</p>
+<p>暗牌测试均按 2 至 K 的随机级牌进行，排除过 A 计分。两边看到同一副牌的公开信息。guandan-rl 用内置 FastNet 与 ENDGAME_FAST，可利用出牌顺序及过牌。掼研能看到桌面牌、全部已出牌、余牌张数和完赛顺序，按首版策略均匀补牌，不分析过牌习惯。掼研自动比较至多 12 种代表性出法。双方并未限制为相同算力或相同思考时间。</p>
+<p>对局使用 guandan-rl 规则引擎执行，掼研选出的牌按张、按声明核对。头游一方按搭档的名次分别升 3、2、1 级，输方记相反数。整队换边后，以两次对局的 RL 得分均值作为这一副的独立观测。区间按原始牌局配对重抽 20,000 次，残局按来源分层。补充组与完整组重复，不计入主结果。</p>
+<p>只测试单副升级，不含完整打到过 A 的比赛、贡牌轮次、真人搭档。AI 生成的残局有风格偏好。结果不能用作真实玩家胜率、GTO 均衡证明或所有玩法的强度排序。</p></details>
+</section>
+<footer>本地测试 · <a href="https://github.com/wlx7/guandan-rl/releases/tag/v1.16.2">官方版本与权重</a>　<a href="https://github.com/wlx7/guandan-rl/blob/v1.16.2/python/guandan/agents.py">决策接口</a>　<a href="https://github.com/wlx7/guandan-rl/blob/v1.16.2/src/endgame.rs">明牌求解源码</a>　·　本机牌桌链接需本地服务运行。</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const S=data.stats,$=i=>document.getElementById(i),n1=x=>(x*100).toFixed(1)+'%',sg=(x,p=0)=>(x>0?'+':'')+x.toFixed(p);
+let focusMode='nohistory';
+function focusTest(key=focusMode){
+ focusMode=key;
+ const src=$('srcFilter').value,h=S.holdout[src],s=S.snapshot[src];
+ const fromH=(i,t)=>[t,h.exact[i],h.exact_useful[i],h.avg[i]];
+ const set={
+  nohistory:[['掼研模拟 · 每种 500 次',s.hits[0],s.usable[0],s.loss[0]],['guandan-rl · 仅网络估值',s.hits[1],s.usable[1],s.loss[1]]],
+  history:[fromH(3,'guandan-rl · 网络与搜索'),fromH(0,'掼研模拟 · 扣除已出牌'),fromH(1,'guandan-rl · 仅网络估值')],
+  estimates:[fromH(5,'按牌谱推测分牌'),fromH(4,'均匀分牌'),fromH(3,'官方首选 · 参照')]
+ }[key];
+ for(const k of ['nohistory','history','estimates'])$(k).className=k===key?'on':'';
+ $('observation').textContent=`共 ${h.n} 题，其中 ${h.useful} 题各候选得分有差别。另 ${h.n-h.useful} 题全部同分，无法区分选择好坏。`;
+ $('holdout').innerHTML=set.map(([t,hits,u,v],i)=>`<tr><td>${t}</td><td>${hits} / ${h.n}</td><td><span class="holdbar ${i?'other':''}"><i style="width:${n1(u/h.useful)}"></i></span>${u} / ${h.useful}（${n1(u/h.useful)}）</td><td>${Number(v.toFixed(4))}</td></tr>`).join('');
+ const delta=key==='history'?h.rl_against_gy:key==='estimates'?h.belief_against_uniform:{diff:-s.rl_gain,bounds:[-s.interval[1],-s.interval[0]],counts:s.win_tie_loss.slice().reverse()};
+ const c=delta.counts;
+ const reason={nohistory:'没有逐手记录时，掼研默认用原模拟。',history:'录入逐手牌谱后，掼研默认调用 guandan-rl。',estimates:'这是对分牌假设的敏感性检查。'}[key];
+ const extra=key==='estimates'?` 按牌谱推测相对官方首选的平均差为 ${sg(h.belief_against_rl.diff,4)} 级，95% 区间为 ${sg(h.belief_against_rl.bounds[0],4)} 至 ${sg(h.belief_against_rl.bounds[1],4)} 级。`:'';
+ $('heldNote').textContent=`${reason} 表中第一种方法对比第二种，${c[0]} 题更好、${c[1]} 题同分、${c[2]} 题更差。每题平均相差 ${sg(delta.diff,4)} 级，配对 95% 区间为 ${sg(delta.bounds[0],4)} 至 ${sg(delta.bounds[1],4)} 级。${extra}`;
+}
+for(const k of ['nohistory','history','estimates'])$(k).onclick=()=>focusTest(k);
+$('srcFilter').onchange=()=>focusTest();focusTest();
+$('auditInfo').textContent=`另外，原精算器独立复算训练题库 ${S.checked.done} 题的 ${S.checked.total.toLocaleString()} 种分牌。合并相同牌面后共 ${S.checked.unique.toLocaleString()} 组，逐题核对各出法的联合收益分布，差异题数 ${S.checked.issues.length}。`;
+const cardbox=(title,v,bottom,caption,percent)=>`<div class="box"><div class="flex"><h3>${title}</h3><span class="label">${caption}</span></div><b>${v}</b><div class="line"><i style="width:${n1(percent)}"></i></div><p>${bottom}</p></div>`;
+const duelCard=(name,s)=>cardbox(name,`<span class="rl">${s.win}</span> <span class="small">对</span> <em>${s.gywin}</em>`,`<span class="rl">RL 头游 ${n1(s.rates[0])}</span>　<span class="gy">掼研 ${n1(1-s.rates[0])}</span>`,s.n+' 副 × 2',s.rates[0]);
+$('cards').innerHTML=duelCard('完整发牌',S.full)+duelCard('暗牌残局',S.end)+cardbox('全明牌精算','659 / 659','同一出法，两套引擎的净升级相同。','200 个残局',1);
+$('results').innerHTML=[['完整发牌 · 掼研 500 次',S.full],['　原有 24 副',S.high],['　追加 48 副',S.fresh],['暗牌残局 · 掼研 500 次',S.end],['　规则策略产生',S.rule],['　神经网络产生',S.network]].map(([k,s])=>`<tr><td>${k}</td><td>${s.n}</td><td>${s.win} / ${s.gywin}</td><td>${s.rlDouble} / ${s.gyDouble}</td><td>${s.up} / ${s.tie} / ${s.down}</td><td class="rl">${sg(s.score[0],3)}</td></tr>`).join('');
+$('bands').textContent=`RL 每局净升级的配对 95% 区间为完整发牌 ${sg(S.full.score[1],2)} 至 ${sg(S.full.score[2],2)} 级，暗牌残局 ${sg(S.end.score[1],2)} 至 ${sg(S.end.score[2],2)} 级。完整发牌有 ${S.full.n} 个独立样本，换边的两局作为一对统计。`;
+$('supp').textContent=`同牌提高模拟次数　固定最初的 24 副和换边顺序，把掼研从每种出法 100 次提高到 500 次。RL 的头游次数从 ${S.low.win}/48 变为 ${S.high.win}/48，每局净升级从 ${sg(S.low.score[0],2)} 变为 ${sg(S.high.score[0],2)} 级。变化量的配对 95% 区间为 ${sg(S.delta[1],2)} 至 ${sg(S.delta[2],2)} 级。低预算组只用于这项对照。`;
+$('first').innerHTML=[['全部决策点',S.end.first],['各动作得分有差别',S.end.useful]].map(([k,r])=>`<tr><td>${k}</td><td>${r.n}</td><td class="rl">${r.rlHits}（${n1(r.rlHits/r.n)}）</td><td class="gy">${r.gyHits}（${n1(r.gyHits/r.n)}）</td><td>${r.rlBetter} / ${r.n-r.rlBetter-r.gyBetter} / ${r.gyBetter}</td><td>${r.rlLoss.toFixed(3)} 级</td><td>${r.gyLoss.toFixed(3)} 级</td></tr>`).join('');
+$('speed').textContent=`两边有 ${S.end.agree} 次选择完全相同的牌。单独顺序复测 200 个残局的首步决策，中位耗时为 RL ${S.time.rl.toFixed(1)} ms、掼研 ${S.time.gy.toFixed(1)} ms。计时不含加载、界面和双程序通信。`;
+$('methods').innerHTML=`<li>两套明牌搜索对 200 个旧残局的最优值全部一致。暗牌组揭牌后，又逐项核对了首选动作和最优值。对局回放验证了 ${S.actions.toLocaleString()} 个动作。</li><li>固定已出牌、余牌数和自己的牌，重新抽取其他三家。在 ${S.mask} 个暗牌分配发生变化的局面，核对网络输入均未改变。</li><li>在 200 个暗牌残局里，RL 开启搜索后有 ${S.end.changed} 次改变了单独网络给出的选择。以明牌最优为参照，单独网络首步平均损失 ${S.end.first.netLoss.toFixed(3)} 级，打开搜索后为 ${S.end.first.rlLoss.toFixed(3)} 级。</li>`;
+$('methods').innerHTML+=`<li>另对完整发牌组逐手抽取新的暗牌，在 ${S.audit.changed.toLocaleString()} 次实际换牌中核对输入不变。从起手、中段和残局抽查 ${S.audit.checked} 次搜索，有 ${S.audit.checked-S.audit.different} 次复现原选择。</li>`;
+const face=i=>['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i];
+const cc=S.candidates.all,o=S.opening;
+const w=S.wide;
+$('wideRows').innerHTML=[['选首选时的分牌',500,w.train],['换新分牌复核',1000,w.validation]].map(([label,num,s])=>`<tr><td>${label}</td><td>${num} 次</td><td class="rl">${sg(s[0],3)} 级</td><td>${sg(s[1],3)} 至 ${sg(s[2],3)}</td></tr>`).join('');
+$('wideNote').textContent=`72 副起手从 12 个候选扩大到每副 ${w.groups_range[0]} 至 ${w.groups_range[1]} 组，${w.changed} 副换了首选。在新分牌中，扩大后的选法有 ${w.counts[0]} 副平均收益更高、${w.counts[1]} 副持平、${w.counts[2]} 副更低。展开下面的 500 次完整发牌组可逐副核对。`;
+$('coverage').textContent=`在完整发牌组，RL 有 ${cc.n.toLocaleString()} 次可选动作超过一种。掼研默认候选中有 ${cc.exact.toLocaleString()} 次包含完全相同的出法，另有 ${cc.variant} 次保留了同组的其他用牌方式。还有 ${cc.excluded} 次整组都被筛掉，其中 ${S.candidates.lead.excluded} 次发生在领出。`;
+$('ablation').textContent=`只看开局第一手，平均有 ${o.meanGroups.toFixed(1)} 组，掼研默认评估 12 组。${o.n} 副里有 ${o.matched} 副两边首选相同，另有 ${o.omitted} 副没有把 RL 的出法纳入比较。逐副补入后，有 ${o.promoted} 副的模拟首选改为这手，其中 ${o.significant} 副的差距超过约 1.96 倍配对标准误。误差只反映抽样波动。`;
+const label=c=>c<52?'♠♥♣♦'[c%4]+face(c>>2):c===52?'小王':'大王';
+const hand=h=>h.map(c=>`<span class="${c%2?'red':''}">${label(c)}</span>`).join('');
+const seat=['我','下家','对家','上家'],kinds=['过牌','单张','对子','三张','三带对','顺子','三连对','钢板','炸弹','同花顺','四王炸'];
+const fmt=(x,L)=>x===13?face(L):x===14?'小王':x===15?'大王':face(x);
+function describe(m,L){let [k,v,c]=m;return kinds[k]+(k===0||k===10?'':[5,6,7,9].includes(k)?' '+(v?face(v-1):'A')+'–'+face(v+[0,0,0,0,0,3,1,0,0,3][k]):' '+fmt(v,L))}
+/*TRAINLINK*/
+const log=(trace,q)=>`<label class="quietlog"><input type="checkbox">遮住原局出牌　·　点「重练」切到该座位，只有此前的公开动作和自己的手牌会带入掼研。</label>
+<div class="log"><table><thead><tr><th>手序</th><th>座位</th><th>声明</th><th>出牌</th><th>决策训练</th></tr></thead><tbody>${trace.map(([p,k,v,c],i)=>`<tr><td>${i+1}</td><td>${seat[(p-q.player+4)%4]}</td><td><span class="answer">${describe([k,v,c],q.L)}</span></td><td><span class="answer">${c.map(label).join('　')}</span></td><td><a class="rehearse" href="${decisionLink(q,trace,i)}" target="_blank" rel="noopener noreferrer">重练 ↗</a></td></tr>`).join('')}</tbody></table></div>`;
+let group='end',subset=[],idx=0;
+function render(){
+ let q=subset[idx],v=q.view,top=v.top;
+ $('idx').value=idx;
+ $('practice').hidden=group!=='end';
+ if(group==='end')$('practice').innerHTML=`<a href="http://127.0.0.1:18765/#train/${q.i+1}" target="_blank" rel="noopener">在掼研重练第 ${String(q.i+1).padStart(3,'0')} 题 ↗</a>　先启动掼研，再点链接。作答后可以揭牌精算。`;
+ let extra=q.i===23&&group==='end'?'本局打 8。掼研用两张级牌作对子，打出三张 6 带对 8。上家正好能用三张 7 带对 5 一次出完，再由只剩 A 的下家借风。RL 先打单张级牌 8，在这副牌上可以拿回牌权。':q.i===3&&group==='end'?'这副是掼研占优的反例。打 3 时下家有一对级牌 3，可以接住 RL 先出的对 A。掼研先出单 6，保留对 A，揭牌后的最优收益高 3 级。':'';
+ $('quiz').innerHTML=`<div class="case"><div class="flex"><b>打 ${face(q.L)}　·　${top?seat[v.owner]+'出 '+describe(top,q.L)+' '+top[2].map(label).join(' '):'我领出'}　·　共余 ${q.left} 张</b><span class="small">掼研每种出法 ${q.amount} 次</span></div>
+ <div class="hand"><label>我　${v.n[0]} 张</label>${hand(q.hands[0])}</div>
+ <div class="small">下家 ${v.n[1]} 张　对家 ${v.n[2]} 张　上家 ${v.n[3]} 张</div>
+ <details><summary>揭开其余三家手牌</summary>${[1,2,3].map(p=>`<div class="hand"><label>${seat[p]} ${v.n[p]} 张</label>${hand(q.hands[p])}</div>`).join('')}</details></div>
+ <div class="panels">${[['guandan-rl',q.rl,q.rl_true],['掼研',q.ours,q.gy_true]].map(([n,m,x])=>`<div>${n}<b>${describe(m,q.L)}</b><p>${m[2].map(label).join(' ')||'让过'}</p>${group==='end'?`<p>揭牌后最优应对　${sg(x)} 级</p>`:''}</div>`).join('')}</div>
+ ${extra?`<p class="note">${extra}</p>`:''}
+ ${q.wide?`<p class="note">扩大到 ${q.wide.groups} 组后，掼研选择 <b>${describe(q.wide.chosen[1],q.L)}　${q.wide.chosen[1][2].map(label).join(' ')}</b>。换 1,000 次新分牌后，原首选平均 ${sg(q.wide.validation[0],3)} 级，新首选平均 ${sg(q.wide.validation[1],3)} 级，差值 ${sg(q.wide.diff[0],3)} ± ${q.wide.diff[1].toFixed(3)} 级。误差只反映配对抽样波动。</p>`:''}
+ ${q.check?`<p class="note">${q.check.inList?(q.check.same?'两套引擎起手首选相同。':'掼研原有 12 个候选里包含 RL 的出法，模拟后选了另一手。'):`掼研原来没比较 RL 这手。补为第 13 个候选后，它相对原模拟首选的平均净升级差为 ${sg(q.check.gap,3)} ± ${q.check.half.toFixed(3)} 级。${q.check.promoted?'补入后排第一。':'原模拟首选保留。'}`}</p>`:''}
+ ${q.hist.length?`<details><summary>决策前的 ${q.hist.length} 手公开记录</summary>${log(q.hist,q)}</details>`:''}
+ ${q.played.slice().sort((a,b)=>+(a.rl_side!==q.player%2)-+(b.rl_side!==q.player%2)).map((p,i)=>`<details><summary>${i?'掼研控制我方':'RL 控制我方'}　·　我方实际 ${sg(i?-p.score:p.score)} 级　·　查看 ${p.trace.length} 手</summary>${log(p.trace,q)}</details>`).join('')}`;
+}
+function reset(g,starter){
+ group=g;for(let k of ['end','full','extra'])$(k).className=g===k?'on':'';
+ $('filter').hidden=g!=='end';
+ let f=g==='end'?$('filter').value:'all';
+ subset=data[g].filter(q=>f==='all'||(f==='same'?JSON.stringify(q.rl)===JSON.stringify(q.ours):f==='better'?q.rl_true>q.gy_true:f==='worse'?q.rl_true<q.gy_true:(q.rl_true===q.gy_true&&JSON.stringify(q.rl)!==JSON.stringify(q.ours))));
+ idx=Math.max(0,subset.findIndex(q=>q.i===starter));
+ $('idx').innerHTML=subset.map((q,i)=>`<option value="${i}">${g==='end'?'残局':'整副'} #${String(q.i+1).padStart(3,'0')}　${g==='end'?(q.rl_true===q.gy_true?'首步同分':q.rl_true>q.gy_true?'RL 首步更优':'掼研首步更优'):'RL 合计 '+sg(q.played.reduce((n,p)=>n+p.score,0))+' 级'}</option>`).join('');
+ render();
+}
+for(let g of ['end','full','extra'])$(g).onclick=()=>{$('filter').value='all';reset(g,g==='end'?23:0)};
+$('idx').onchange=e=>{idx=Number(e.target.value);render()};
+$('prev').onclick=()=>{idx=(idx+subset.length-1)%subset.length;render()};
+$('next').onclick=()=>{idx=(idx+1)%subset.length;render()};
+$('filter').onchange=()=>reset('end',-1);
+$('export').onclick=()=>{let q=subset[idx],v=q.view;let o={title:'同牌测试 '+group+' '+(q.i+1),h:[v.mine,[],[],[]],n:v.n,L:v.L,owner:v.owner,out:v.out,dead:v.dead,table:q.table??[],decl:q.decl||'',drill:group==='end'?q.i:null,bank:(q.bank-q.player+4)%2,analysis:{amount:q.amount,seed:q.base,pins:[]}};
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=o.title+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+reset('end',23);
+</script></body></html>

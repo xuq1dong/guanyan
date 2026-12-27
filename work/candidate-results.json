@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "all": {
+      "n": 4817,
+      "filtered": 1182,
+      "exact": 4617,
+      "variant": 61,
+      "excluded": 139,
+      "unrepresented": 0
+    },
+    "early": {
+      "n": 2546,
+      "filtered": 791,
+      "exact": 2424,
+      "variant": 39,
+      "excluded": 83,
+      "unrepresented": 0
+    },
+    "respond": {
+      "n": 3656,
+      "filtered": 459,
+      "exact": 3609,
+      "variant": 38,
+      "excluded": 9,
+      "unrepresented": 0
+    },
+    "lead": {
+      "n": 1161,
+      "filtered": 723,
+      "exact": 1008,
+      "variant": 23,
+      "excluded": 130,
+      "unrepresented": 0
+    },
+    "middle": {
+      "n": 1529,
+      "filtered": 309,
+      "exact": 1467,
+      "variant": 18,
+      "excluded": 44,
+      "unrepresented": 0
+    },
+    "late": {
+      "n": 742,
+      "filtered": 82,
+      "exact": 726,
+      "variant": 4,
+      "excluded": 12,
+      "unrepresented": 0
+    },
+    "opening": {
+      "n": 72,
+      "filtered": 72,
+      "exact": 48,
+      "variant": 3,
+      "excluded": 21,
+      "unrepresented": 0
+    }
+  },
+  "samples": []
+}

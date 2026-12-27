@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+const host='http://127.0.0.1:18765';
+(async()=>{
+ const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--disable-background-networking','--disable-sync','--no-default-browser-check']});
+ try{
+ const page=await browser.newPage({viewport:{width:1366,height:900}});
+ const errors=[],payloads=[];
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+ page.setDefaultTimeout(7500);
+ page.on('request',req=>{if(req.url().endsWith('analyze'))payloads.push(req.postDataJSON())});
+ const loc=a=>page.locator('[data-a="'+a+'"]');
+ const click=a=>loc(a).first().click(),wait=s=>page.waitForSelector(s),text=async s=>page.locator(s).first().innerText();
+ const shot=name=>page.screenshot({path:__dirname+'/record-'+name+'.png'});
+ await page.goto(host);await wait('.sim-advice');
+ await click('library');await click('recordWindow');await wait('.record-form');
+ await page.fill('#recMoves','上家：过');assert(await loc('recordGo:train').isDisabled());
+ await click('recordExample');await shot('example');console.log(await text('#recordResult'));
+ assert(!(await loc('recordGo:train').isDisabled()));
+ const before=await page.locator('#recMoves').inputValue();
+ await page.fill('#recMoves',before+'\n过');assert(await loc('recordGo:train').isDisabled());
+ await page.fill('#recMoves',before);await click('recordGo:solver');await wait('.enginebadge');
+ assert(payloads.at(-1).replay.moves.length===80);
+ assert.equal(payloads.at(-1).replay.seat,0);assert.match(await text('.meta'),/公开牌谱/);
+ await click('liveStudy');await wait('.study-grid');assert.match(await text('#dialog'),/2,048/);await click('study:info');assert.match(await text('#dialog'),/168/);await click('close');
+ await click('save');await page.fill('#name','个人牌谱测试');
+ const dl=page.waitForEvent('download');await click('export');const fp=await (await dl).path();
+ const o=JSON.parse(fs.readFileSync(fp,'utf8'));assert.equal(o.publicLog.length,80);assert.equal(o.h.slice(1).flat().length,0);
+ await click('saveok');await click('history');await page.locator('.history .mine button').last().click();await wait('.group');
+ await click('answer:0');await wait('.enginebadge');assert(payloads.at(-1).replay.moves.length<80);
+ await click('library');await click('open:0');await wait('.enginebadge');assert.equal(payloads.at(-1).replay.moves.length,80);
+ await click('history');await click('recordWindow');assert.equal(await page.locator('#recMoves').inputValue(),before);
+ await page.setViewportSize({width:390,height:844});await shot('mobile');
+ await click('recordGo:train');await wait('.group');await click('answer:0');await wait('.enginebadge');assert.equal(payloads.at(-1).replay.moves.length,80);
+ await click('library');await shot('library');await page.setInputFiles('#file',{name:'test.json',mimeType:'application/json',buffer:fs.readFileSync(fp)});await wait('.enginebadge');
+ await click('edit:4');await page.selectOption('#editBank','1');await click('apply');await wait('.enginebadge');
+ assert.equal(payloads.at(-1).bank,1);assert.equal(payloads.at(-1).replay.bank,1);
+ assert(!errors.length,errors.join(','));
+ console.log('Recording, validation, persisting, rewind, free training, editor and reload OK');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

@@ -1,0 +1,67 @@
+.enginebadge{display:flex;align-items:center;gap:7px;font:500 13px var(--num);color:var(--mint);padding:5px 9px;border-radius:7px;background:#18332e;border:1px solid #264a44}
+.enginebadge i{background:var(--mint);width:6px;height:6px;border-radius:100%}
+.aitable .gridrow{grid-template-columns:1.04fr 1.45fr 94px}
+.aitable .gridrow .pieces,.aitable .gridrow.label span:nth-child(2){text-align:left}
+.aitable .pieces{line-height:1.6;color:#ccdae5;font-size:13px;font-variant-numeric:tabular-nums;padding:6px 0}
+.aitable .pieces span{white-space:nowrap;display:inline-block}
+.fallback{font-size:13px;line-height:1.7;color:#efc38b;padding:12px 21px;background:#312c25}
+.sim-advice{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;line-height:1.5;color:#abbfca;background:#111e25;border-bottom:1px solid var(--line);padding:11px 20px}
+.sim-advice .link{color:var(--primary);white-space:nowrap}
+@media(max-width:500px){
+ .sim-advice{padding:10px 13px}
+ .sim-advice .link{font-size:12px}
+}
+#engine{color:var(--mint);font-weight:550}
+.reviewbar{padding:10px 20px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#c5d5e0;background:#131d25;gap:6px;border-bottom:1px solid var(--line)}
+.reviewbar .btn{color:var(--primary);white-space:nowrap}
+.reviewtext{padding:13px 20px 0;margin:0}
+.turnview{padding:14px 20px;background:#131f26;border-bottom:1px solid var(--line);font-size:13px}
+.turnview .between+.between{margin-top:9px}
+.turnview small{color:#b4c5d0;display:block;margin-top:8px;line-height:1.55}
+.turnview .link,.turnview .btn{flex:none}
+.history .logrow{grid-template-columns:66px 45px 110px 1fr 54px 46px;align-items:center;min-height:33px;padding-inline:5px}
+.history .logrow.mine{background:#17302c}
+.history .logrow.new{padding-bottom:10px}
+.history small{color:#aec2cf;font-size:12px}
+@media(max-width:600px){
+.history .logrow{grid-template-columns:47px 28px minmax(0,1.4fr) minmax(0,1fr) 32px 32px;gap:3px;padding-inline:0}
+.history .logrow span{word-spacing:0;overflow-wrap:anywhere}
+.history small,.history .logrow .small{font-size:11px}
+.turnview{padding:12px}
+}
+#engine option{color:#e2edf5;background:#1a222c}
+.drillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));gap:7px;margin-top:18px}
+.drillgrid button{font-family:var(--num);justify-content:center}
+.drillgrid button.current{background:#18332f;color:var(--mint);border-color:#40816c}
+#editor>.between,#editor>.between .inline{flex-wrap:wrap}
+.record-form .between,.record-form .inline{flex-wrap:wrap;gap:8px}
+.record-form label{display:block;color:#d9e7ee;margin-top:16px;font-size:13px;font-weight:550}
+.record-form textarea,.record-form input{display:block;margin:7px 0;width:100%;font-size:14px;line-height:1.55;font-family:inherit;resize:vertical;border-radius:8px;background:#10171e;padding:9px 11px;color:#ebf3f6;border:1px solid #344450}
+.record-form textarea:focus,.record-form input:focus{outline:1px solid var(--primary)}
+.record-form .hint{font-size:12px;margin:6px 0;line-height:1.6}
+#recordResult{margin-top:13px;line-height:1.7;background:#141e25;border:1px solid var(--line);padding:10px 12px;border-radius:8px}
+@media(max-width:500px){
+ .record-form select{font-size:12px;padding:8px 24px 8px 9px}
+ .record-form .inline{gap:4px}
+ .record-form .hint{font-size:11px}
+ .record-form textarea{max-height:150px}
+ .modalfoot:has([data-a="recordWindow"]) .btn,.modalfoot:has([data-a="recordWindow"]) .primary,.modalfoot:has([data-a="recordWindow"]) .link{font-size:12px;padding-inline:5px}
+ .modalfoot:has([data-a="recordWindow"]) .ico{display:none}
+}
+.runbox:has([data-a="drills"]){flex-wrap:wrap;gap:10px}
+.runbox [data-a="drills"]{min-width:max-content}
+@media(max-width:600px){
+.aitable .gridrow{grid-template-columns:1fr 1.15fr 85px}
+.aitable .pieces{font-size:12px}
+.runbox:has([data-a="drills"])>.btn{font-size:12px;padding:0 6px}
+#editor>.between .inline{gap:6px}
+#editor>.between select{font-size:12px}
+}
+@media(max-width:450px){
+.runbox [data-a="drills"] .ico,.runbox [data-a="use"] .ico{display:none}
+.runbox:has([data-a="drills"]){gap:6px}
+.runbox [data-a="drills"]{font-size:12px;padding-inline:6px}
+.tabletop .inline{gap:4px}
+.tabletop [data-a="history"]{font-size:12px;padding-inline:6px}
+.tabletop [data-a="history"] .ico{display:none}
+}

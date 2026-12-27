@@ -1,0 +1,54 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+const host='http://127.0.0.1:18765';
+(async()=>{
+ const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--disable-background-networking','--disable-sync','--no-default-browser-check']});
+ try{
+ const page=await browser.newPage({viewport:{width:1366,height:900}});
+ const errors=[],payloads=[];
+ page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)});
+ page.setDefaultTimeout(7500);
+ page.on('request',req=>{if(req.url().endsWith('analyze'))payloads.push(req.postDataJSON())});
+ const loc=a=>page.locator('[data-a="'+a+'"]');
+ const click=a=>loc(a).first().click(),step=a=>click('tally:'+a),wait=s=>page.waitForSelector(s),text=async s=>page.locator(s).first().innerText();
+ const shot=name=>page.screenshot({path:__dirname+'/tally-'+name+'.png'});
+ const fit=async()=>{const layout=await page.locator('#dialog .content').evaluate(e=>[e.scrollWidth,e.clientWidth]);assert(layout[0]<=layout[1]+1,'dialog overflow '+layout)};
+ await page.goto(host);await wait('.sim-advice');await click('library');await click('recordWindow');await click('recordExample');await step('start');
+ await wait('#tally');assert.match(await text('.quicktitle'),/我领出/);assert(await loc('tally:pass').isDisabled());await shot('own');
+ await step('add.26');await step('play');assert.match(await text('.quicktitle'),/下家跟牌/);
+ assert.equal(await loc('tally:solver').count(),0);
+ await shot('desk');assert(await loc('tally:add.26').isDisabled());await step('add.50');assert(await loc('tally:play').isDisabled());await step('clear');
+ await step('pass');await step('pass');await step('undo');assert.match(await text('.quicktitle'),/对家跟牌/);
+ await page.reload();await wait('.sim-advice');await click('library');await click('recordWindow');await step('resume');
+ await wait('#tally');assert.match(await text('.quicktitle'),/对家跟牌/);
+ for(const width of [390,320]){await page.setViewportSize({width,height:844});await fit();await shot('mob'+width)}
+ await step('pass');await step('pass');await step('undo');await step('pass');
+ await step('text');await wait('.record-form');assert.match(await text('#recordResult'),/已核对 84 步/);
+ await step('start');await step('solver');await wait('.enginebadge');
+ assert.equal(payloads.at(-1).h[0].length,5);assert.equal(payloads.at(-1).replay.moves.length,84);
+ await click('library');await click('recordWindow');await step('resume');
+ for(let i=0;i<4;i++)await step('undo');await step('train');await wait('.group');
+ await click('answer:0');await wait('.enginebadge');assert.equal(payloads.at(-1).replay.moves.length,80);
+ await click('library');await click('recordWindow');await step('blank');await step('replace');await fit();
+ await step('add.0');await step('add.0');assert(await loc('tally:add.0').isDisabled());assert(await loc('tally:done').isDisabled());await step('clear');await step('done');
+ await step('add.12');await step('play');await step('pass');await step('pass');await step('pass');await step('hand');
+ for(let i=0;i<26;i++)await step('add.'+(i+15));
+ await fit();await step('done');await fit();await shot('rack');
+ await step('solver');await wait('.enginebadge');assert.equal(payloads.at(-1).h[0].length,26);assert.equal(payloads.at(-1).replay.moves.length,4);
+ await click('library');const dl=page.waitForEvent('download');await click('backup');
+ const fp=await (await dl).path(),json=fs.readFileSync(fp);assert.equal(JSON.parse(json).draft.hand.length,26);
+ const second=await browser.newPage({viewport:{width:1366,height:850}});
+ second.setDefaultTimeout(7500);second.on('pageerror',err=>errors.push(err.message));
+ const press=s=>second.locator('[data-a="'+s+'"]').first().click();
+ await second.goto(host);await second.waitForSelector('.sim-advice');await press('library');
+ const file=()=>second.setInputFiles('#file',{name:'backup.json',mimeType:'application/json',buffer:json});
+ await file();await second.waitForSelector('[data-a="restoreBackup"]');
+ assert.match(await second.locator('#dialog').innerText(),/恢复一份点牌草稿/);
+ await press('restoreBackup');await second.waitForSelector('[data-a="backup"]');
+ await file();await second.waitForSelector('[data-a="restoreBackup"]');
+ assert.doesNotMatch(await second.locator('#dialog').innerText(),/恢复一份点牌草稿/);
+ await press('close');await press('library');await press('recordWindow');await press('tally:resume');
+ assert.equal(await second.locator('.quickrack .card').count(),26);await second.close();
+ assert(!errors.length,errors.join(','));
+ console.log('Point recorder, invalid moves, undo, draft, mobile, text, training and late hand entry OK');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

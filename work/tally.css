@@ -1,0 +1,47 @@
+.tally-open,#tallyfoot,.qhistory,.qhistory>span{display:flex;align-items:center}
+.tally-open{gap:16px;flex-wrap:wrap;margin:15px 0 0;padding:12px;background:#172932;border:1px solid #26424d;border-radius:10px}
+.tally-open .btn,.quickhead .link,.quicktitle .link,.qstatus .btn{color:var(--primary)}
+#replaceTally{padding:10px 0}
+#tallyfoot{width:100%;justify-content:space-between}
+.quickrecord .modalfoot,.quickrecord .modalhead{padding-block:13px}
+.quickrecord .content{padding-block:15px}
+.quickhead,.qstatus,.qlabel{font-size:13px;color:#b9c9d5;flex-wrap:wrap}
+.quickseats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 17px}
+.quickseats span{color:#bfced9;background:#1f2c36;border-radius:8px;text-align:center;padding:11px 6px;font-size:13px;border:1px solid transparent}
+.quickseats b{margin-left:4px}
+.quickseats .current{color:var(--primary);background:#153633;border-color:#33725f}
+.quicktitle{font-size:16px;color:#f0f7fa;margin-bottom:6px;flex-wrap:wrap}
+.qtop{font-size:14px;color:#d4e4ee;line-height:1.55;overflow-wrap:anywhere}
+.qlabel{min-height:26px;margin-top:8px}
+.quickrecord .myedit{margin:5px 0 8px;min-height:64px;max-height:138px;padding:8px}
+.quickrecord .quickrack{padding:12px;min-height:80px;max-height:230px}
+.quickrecord .hint{font-size:12px;margin:10px 0}
+.qhistory{flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:13px}
+.qhistory>span{gap:3px;flex-wrap:wrap}
+.qhistory small{color:#a7bac7;margin-right:3px}
+.qstatus{margin-top:12px;color:#96abb9;font-size:12px}
+@media(min-width:601px) and (max-height:940px){
+.quickrecord .pickcard{height:clamp(38px,5.6vh,54px)}
+.quickrecord .pickcard .bigpip{width:37%;height:28%}
+.quickrecord .picker{margin-block:7px;row-gap:5px}
+.quickrecord .content{padding-block:10px}
+.quickseats{margin-block:10px}
+.quickrecord .myedit{margin-block:5px}
+.quickrecord .hint,.qhistory,.qstatus{margin-block:7px 0}
+}
+@media(max-width:600px){
+.tally-open{gap:10px;padding:10px 7px}
+.quickseats{gap:4px;margin:10px 0 12px}
+.quickseats span{font-size:12px;padding:9px 2px}
+.quickseats b{margin-left:0}
+.quickrecord .content,.quickrecord .modalfoot,.quickrecord .modalhead{padding:12px}
+.quickrecord .myedit{gap:3px;padding:7px;max-height:154px}
+.quickrecord .myedit .card.tiny{--cw:29px}
+.quickrecord .quickrack{max-height:225px}
+.quickrecord .myedit .muted,.quickhead,.quickhead .link,.quicktitle .link,.qlabel,.quickrecord .small{font-size:12px}
+.quicktitle{font-size:14px}
+.quickrecord .qstatus .btn,.quickrecord .modalfoot button{padding-inline:9px;font-size:12px}
+.quickrecord .modalfoot .ico,.quickhead .ico{display:none}
+.quickrecord .inline{gap:6px}
+.quickrecord .qstatus .inline{width:100%;justify-content:space-between}
+}

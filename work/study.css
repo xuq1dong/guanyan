@@ -1,0 +1,51 @@
+.study-tabs{display:flex;gap:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.studyhint{margin-top:13px;border-top:1px solid #2b3a43;padding-top:12px;font-size:13px}
+.studyhint b,.compareengines .link{color:var(--primary)}
+.studyhint .hint{margin-top:6px}
+.compareengines{padding:10px 20px;font-size:13px;background:#132329;border-bottom:1px solid var(--line)}
+.compareengines .hint{margin:4px 0 0}
+.actualcue{margin:0;padding:13px 20px 17px;border-top:1px solid var(--line);background:#142125}
+.study-tabs button{font-size:14px;color:#b1bfcb;border-bottom:2px solid transparent;padding:0 12px 12px}
+.study-tabs button.on{color:var(--primary);border-color:var(--primary)}
+.study .hint{margin:8px 0 14px}
+.study-grid>div,.study-grid>button,.belief-table>div{display:grid;align-items:center;width:100%;text-align:right;padding:8px 12px;gap:6px;border-bottom:1px solid var(--line);font-size:14px}
+.study-grid>div,.study-grid>button{grid-template-columns:1.55fr 1fr 1fr}
+.study-grid>div,.belief-table>div:first-child{color:#afbdc9;font-size:12px;background:#121b22}
+.study-grid .isfirst,.study-grid>button:hover{background:#16352f}
+.study-grid .isfirst{box-shadow:inset 3px 0 var(--primary)}
+.study-grid em{font-size:11px;background:#243849;color:#b3d4f7;border-radius:4px;padding:2px 6px;font-style:normal}
+.study-grid small{display:block;color:#bbc8d0}
+.study-grid .ico{width:15px;height:15px;vertical-align:-2px;color:var(--mint)}
+.study-grid>*>:first-child,.belief-table>div>b:first-child{text-align:left}
+.belief-table>div{grid-template-columns:58px repeat(3,minmax(0,1fr));min-height:43px}
+.belief-table em{color:var(--muted);font-style:normal}
+.duel-pick,.pairnames,.tri,.study-subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.duel-pick{margin:16px 0}
+.duel-pick select{flex:1;min-width:0;font-size:13px}
+.duel-summary{background:#121b22;border-radius:10px;padding:12px 15px}
+.pairnames{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;color:#c5d5e0}
+.pairnames strong{font-weight:550}
+.study-subhead{margin:12px 0 7px;flex-wrap:wrap}
+.comparestrip{display:flex;overflow:hidden;border-radius:4px;height:8px;background:#364553}
+.comparestrip i:first-child{background:#51d9ab}
+.comparestrip i:last-child{background:#dd826d}
+.tri{font-size:12px;color:#abbdcc;margin-top:6px;gap:3px}
+.tri span:first-child{color:#7bdfc0}
+.tri span:last-child{color:#ffa798}
+@media(max-width:600px){
+ .study-grid>div,.study-grid>button,.belief-table>div{padding:9px 5px;gap:3px;font-size:12px}
+ .study .hint{font-size:12px}
+ .belief-table>div{grid-template-columns:42px repeat(3,minmax(0,1fr))}
+ .belief-table .num{font-size:11px}
+ .duel-summary{padding:10px}
+ .duel-pick,.study-tabs,.study-subhead{gap:5px}
+ .study-tabs button{font-size:13px;padding:0 6px 10px}
+ .study-subhead,.duel-pick,.duel-pick select{font-size:12px}
+ .tri,.pairnames{font-size:11px}
+ .reviewbar{padding:10px 12px}
+ .reviewbar .btn{font-size:12px;padding:0 8px;min-height:34px}
+}
+@media(max-width:360px){
+ .belief-table em{display:none}
+ .belief-table b.good,.belief-table b.bad,.belief-table .num b{display:block}
+}

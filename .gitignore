@@ -1,0 +1,11 @@
+Guanyan/
+work/rl/
+work/rl_home/
+work/core.cjs
+work/ai_index.html
+*.zip
+*.png
+*.pyc
+__pycache__/
+.env*
+node_modules/
