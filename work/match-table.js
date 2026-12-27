@@ -3,7 +3,7 @@ function matchActions(){
  if(matchLost)return btn('match:reload','载入最新进度','repeat','primary');
  if(matchPaused)return btn('match:pause','继续实战','play','primary');
  if(b.turn===-1&&fieldBranch)return btn('field:branch:'+fieldBranch.key,'重新续打','repeat','btn')+btn('field:back','返回错题本','arrow','primary');
- if(b.turn===-1)return btn('match:exit','返回训练台','','link')+btn('match:new','再来一副','dice','btn')+btn('post:current','逐手复盘 · '+game.events.filter(e=>!e.p).length+' 手','chart','primary');
+ if(b.turn===-1)return seriesActions();
  if(!b.h[0].length)return '<span class="muted">你已出完，正在观战</span>'+(matchSpeed===75?'':btn('match:fast','极速观战','skip','btn mini'));
  const my=b.turn===0,sel=matchPicked.length,opts=my?matchChoices():[];
  const pass=!!b.top&&my;
@@ -34,9 +34,10 @@ function matchResult(out){
  const win=out.score>0,value=Math.abs(out.score);
  const rows=out.order.map((p,j)=>`<div class="m-place ${p%2===0?'mine':''}"><small>${matchNames[j]}</small><b>${seat[p]}</b></div>`);
  const note=value===3?'双上，另外两家不再排名':value===2?'头游与三游同队':'头游与末游同队';
- return `<div class="m-end"><span class="m-award">${ic('crown')}</span><h2>${win?'我方':'对方'}${value===3?'双上':'获胜'}　升 ${value} 级</h2>
+ return `<div class="m-end"><span class="m-award">${ic('crown')}</span><h2>${fieldBranch?(win?'我方':'对方')+'续打获胜':seriesHeadline(out)}</h2>
  <div class="m-places">${rows.join('')}</div>
- <p>${note} · 我方净升级 ${signed(out.score,0)}</p><small>共 ${game.trick} 圈　我出牌 ${game.events.filter(e=>!e.p&&e.m.c.length).length} 次　过牌 ${game.events.filter(e=>!e.p&&!e.m.c.length).length} 次</small></div>`;
+ ${fieldBranch?'':seriesResult()}
+ <p>${note} · 我方单副得分 ${signed(out.score,0)}</p><small>共 ${game.trick} 圈　我出牌 ${game.events.filter(e=>!e.p&&e.m.c.length).length} 次　过牌 ${game.events.filter(e=>!e.p&&!e.m.c.length).length} 次</small></div>`;
 }
 function matchMiddle(){
  const b=game.board,m=b.top;
@@ -58,13 +59,14 @@ function matchFeed(){
 }
 function drawMatch(){
  if(!matchLive)return;
+ if(game.exchange?.pending&&!matchLost)return seriesTable();
  const b=game.board,out=Match.outcome(game),n=b.h[0].length;
  const errors=game.events.filter(e=>e.source==='rule').length;
  const live=!out&&!matchLost,wait=matchPaused||matchLost;
  $('arena').innerHTML=`<div class="m-heading"><div class="inline"><h1>${fieldBranch?'原局续打 · 第 '+(fieldBranch.row.i+1)+' 手':'整局实战'}</h1>
- <span class="m-sub ${errors?'warn':''}">${errors?'规则代打 '+errors+' 手':'guandan-rl'}</span></div>
+ ${fieldBranch?'':seriesBadge()}<span class="m-sub ${errors?'warn':''}">${errors?'规则代打 '+errors+' 手':'guandan-rl'}</span></div>
  <div class="inline">${live?select('mSpeed',matchDelays,matchSpeed,'电脑出牌速度')+btn('match:pause',matchPaused?'继续':'暂停',matchPaused?'play':'stop','btn mini'):''}
- ${fieldBranch?btn('field:back','回错题本','','btn mini'):matchLost?'':btn('match:new','新开一副','dice','btn mini')}</div></div>
+ ${fieldBranch?btn('field:back','回错题本','','btn mini'):matchLost?'':btn('match:new','新开一场','dice','btn mini')}</div></div>
  <div class="m-main"><section class="m-felt ${out?'settled':''}">
  <div class="m-ring"></div><div class="m-badge">打 <b>${E.face(game.L)}</b><span>${game.bank?'对方':'我方'}打级</span></div>
  <div class="m-trick">第 ${game.trick} 圈</div>
@@ -73,11 +75,11 @@ function drawMatch(){
  <section class="m-hand">
  ${!out&&n?`<div class="between"><div class="inline"><h3>我的手牌</h3><span class="muted">${n} 张</span><small class="warn">♥ ${E.face(game.L)} 逢人配</small></div>
  ${btn('match:sort',{rank:'按点数',count:'按张数',suit:'按花色'}[matchSort],'layers','link','title="切换到另一种排序"')}</div>
- <div id="mCards"></div>`:''}
+ ${seriesReceipt()}<div id="mCards"></div>`:''}
  <div id="mActions" class="${out||wait||!n?'solo':''}">${matchActions()}</div>
  </section>
  ${out&&!fieldBranch?fieldEnd():''}
- <div class="m-foot">${ic('safe')}${fieldBranch?'续打不保存，原局不变':matchLost?'另一标签页已更改本副进度':matchSynced?(out?'本副已结束':'已自动保存本副进度'):'无法保存，请勿刷新'}<span>${errors?'模型未能出牌的回合由掼研规则接手':'单副计分 · 对家与你同队'}</span></div>`;
+ <div class="m-foot">${ic('safe')}${fieldBranch?'续打不保存，原局不变':matchLost?'另一标签页已更改本副进度':matchSynced?(out?'本副已结束':'本场进度已自动保存'):'无法保存，请勿刷新'}<span>${errors?'模型未能出牌的回合由掼研规则接手':'从 2 到过 A · 对家与你同队'}</span></div>`;
  const trail=$('arena').querySelector('.m-trail');
  if(trail)trail.scrollTop=trail.scrollHeight;
  drawRack();

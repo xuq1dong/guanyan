@@ -2,14 +2,20 @@
 const Match=(()=>{
  const ok=(v)=>{if(!v)throw Error('实战存档或出牌有误')};
  const int=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
- function create({seed,L=0,bank=0,first=0}){
+ function create({seed,L=0,bank=0,first=0,series=null}){
   ok(int(seed,4294967295)&&int(L,12)&&int(bank,1)&&int(first,3));
   const {h}=E.deal({h:[[],[],[],[]],n:[27,27,27,27],pool:E.deck},E.random(seed));
-  return {seed,L,bank,first,board:{h,turn:first,owner:3,top:null,out:[]},log:[],events:[],trick:1,wind:false};
+  let exchange=null;
+  if(series){
+   ({series,L,bank}=Series.parse(series));
+   exchange=Series.exchange(h,L,series.orders.at(-1),series.choice);
+   first=exchange.first;
+  }
+  return {seed,L,bank,first,series,exchange,board:{h,turn:first,owner:3,top:null,out:[]},log:[],events:[],trick:1,wind:false};
  }
  function step(g,entry,source='model'){
   const b=g.board,p=b.turn;
-  ok(p>=0&&g.log.length<432);
+  ok(p>=0&&g.log.length<432&&!g.exchange?.pending);
   const m=recordedMove(entry,g.L,p,b.top);
   const next=E.advance(b,m);
   const ended=next.turn<0;
@@ -21,11 +27,12 @@ const Match=(()=>{
   return event;
  }
  function snapshot(g){
-  return {v:1,seed:g.seed,L:g.L,bank:g.bank,first:g.first,log:g.log,rule:g.events.flatMap((e,i)=>e.source==='rule'?[i]:[])};
+  return {v:g.series?2:1,...(g.series?{series:g.series}:{}),seed:g.seed,L:g.L,bank:g.bank,first:g.first,log:g.log,rule:g.events.flatMap((e,i)=>e.source==='rule'?[i]:[])};
  }
  function resume(data){
-  ok(data?.v===1&&Array.isArray(data.log)&&data.log.length<=432&&Array.isArray(data.rule)&&data.rule.length<=data.log.length);
+  ok((data?.v===1&&!data.series||data?.v===2&&data.series)&&Array.isArray(data.log)&&data.log.length<=432&&Array.isArray(data.rule)&&data.rule.length<=data.log.length);
   const g=create(data),rule=new Set(data.rule);
+  ok(g.first===data.first&&g.L===data.L&&g.bank===data.bank);
   for(const [i,row] of data.log.entries()){
    ok(Array.isArray(row));step(g,row,rule.has(i)?'rule':'model');
   }
@@ -34,7 +41,7 @@ const Match=(()=>{
  // Only the current actor's cards and publicly observable actions cross this boundary.
  // The AI's sampling seed is independent of the actual shuffle.
  function request(g,seed){
-  const b=g.board,me=b.turn;ok(me>=0&&int(seed,2147483647));
+  const b=g.board,me=b.turn;ok(!g.exchange?.pending&&me>=0&&int(seed,2147483647));
   const rel=i=>(i+4-me)%4;
   const dead=g.log.flatMap(x=>x[3]);
   return {L:g.L,bank:(g.bank+me)%2,h:[b.h[me].slice(),[],[],[]],n:[0,1,2,3].map(i=>b.h[(i+me)%4].length),
@@ -42,6 +49,7 @@ const Match=(()=>{
    seed,replay:g.log.length?{seat:me,bank:g.bank,moves:g.log.slice()}:undefined};
  }
  function rule(g){
+  ok(!g.exchange?.pending);
   const b=g.board;
   // Policy uses the actor's hand and other players' remaining counts only.
   const h=b.h.map((cs,p)=>p===b.turn?cs:Array(cs.length).fill(-1));

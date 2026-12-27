@@ -1,6 +1,6 @@
 let post=null;
 const postCap=20,postMemory=new Map();
-const postKey=data=>JSON.stringify([data.seed,data.L,data.bank,data.first,data.log]);
+const postKey=data=>JSON.stringify([data.seed,data.L,data.bank,data.first,data.series,data.log]);
 function archivedDeals(){
  const data=load('post1',[]);
  return Array.isArray(data)?data.slice(0,postCap):[];

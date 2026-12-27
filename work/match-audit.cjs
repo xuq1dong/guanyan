@@ -1,8 +1,8 @@
 const E=require('./core.cjs'),fs=require('fs'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
-const lib=['ai.js','recording.js','match-engine.js'].map(read).join('\n').replace('/*DRILLS*/','[]');
-const {Match,rankKey}=new Function('E','seat',lib+'\nreturn {Match,rankKey}')(E,['我','下家','对家','上家']);
-module.exports={E,Match,rankKey};
+const lib=['ai.js','recording.js','series.js','match-engine.js'].map(read).join('\n').replace('/*DRILLS*/','[]');
+const {Match,rankKey,Series}=new Function('E','seat',lib+'\nreturn {Match,rankKey,Series}')(E,['我','下家','对家','上家']);
+module.exports={E,Match,rankKey,Series};
 if(require.main===module){
  const stream=process.argv.includes('--stream');
  const report={games:0,moves:0,passes:0,winds:0,spectate:0,bombs:0,ambiguous:0,results:{}};

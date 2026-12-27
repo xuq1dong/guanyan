@@ -8,6 +8,7 @@ work/ai_index.html
 !outputs/match.png
 !outputs/review.png
 !outputs/profile.png
+!outputs/series.png
 *.pyc
 __pycache__/
 .env*

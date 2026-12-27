@@ -27,7 +27,7 @@ async function fieldQueue(data){
    if(ctx!==fieldWorker)return;
    if(x.answer?.alt||x.legal===1)continue;
    // Give a live opponent priority over background analysis.
-   while(matchLive&&game.board.turn>0&&ctx===fieldWorker)await new Promise(r=>setTimeout(r,500));
+   while(matchLive&&!game.exchange?.pending&&game.board.turn>0&&ctx===fieldWorker)await new Promise(r=>setTimeout(r,500));
    if(ctx!==fieldWorker)return;
    const answer=await postScore(ctx,x);
    if(ctx!==fieldWorker)return;
