@@ -9,6 +9,7 @@ work/ai_index.html
 !outputs/review.png
 !outputs/profile.png
 !outputs/series.png
+!outputs/rack.png
 *.pyc
 __pycache__/
 .env*

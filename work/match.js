@@ -22,6 +22,7 @@ window.addEventListener('storage',e=>{
  if(matchLive&&!fieldBranch&&(e.key===null||e.key==='gy1.match1')&&e.newValue!==matchSaved)matchConflict();
 });
 function loadMatch(){
+ rackLeave();
  tributePick=null;matchPicked=[];matchLost=matchPaused=false;
  try{matchSaved=localStorage.getItem('gy1.match1');matchSynced=true}
  catch{matchSaved=null;matchSynced=false}
@@ -42,6 +43,7 @@ function enterMatch(forReview=false){
  nav();drawMatch();window.scrollTo(0,0);if(!forReview)queueBot();
 }
 function leaveMatch(){
+ rackLeave();
  const resume=fieldBranch||post&&!post.demo;
  stopPost();
  fieldBranch=null;
@@ -59,7 +61,7 @@ function stopMatchBot(){
 }
 function applyMatch(entry,source){
  const event=Match.step(game,entry,source);
- if(!entry[0])matchPicked=[];
+ if(!entry[0]){matchPicked=[];rackManual()}
  if(fieldBranch){
   if(game.log.length===fieldBranch.row.t+1)fieldGrade(fieldBranch,event.m);
   drawMatch();queueBot();return;
@@ -110,12 +112,15 @@ function matchHelp(){
  modal('整局实战',`<article>
  <h3>和对家一起争头游</h3><p>你坐在下方，左侧是上家，右侧是下家。每人 27 张牌，按我、下家、对家、上家的顺序行动。对家和你同队。其余三家由本机 guandan-rl 控制，各自只依据自己的手牌和公开记录决策。连接失败时该手用掼研规则代打，界面会标明。</p>
  <h3>选牌与跟牌</h3><p>点选手牌，再点「出牌」。可滑过多张选牌，点已选中的牌取消。红桃级牌是逢人配，有多种合法解释时可切换声明。能接时也可过牌。领出不能过牌。若无人再接，最后出牌的人领出，已出完时由其对家借风。</p>
+ <h3>一键理牌与帮我选牌</h3><p>点「一键理牌」自动分组，点方案名或「换个理法」切换。相同分组会合并。点组名选中整组，仍可逐张调整，点「恢复排序」退回原牌序。跟牌时点「帮我选牌」挑一组能压住的牌，再点换一组。同牌型优先，炸弹排在后面。请核对牌型声明，点「出牌」才会打出。这两个工具只用手牌和桌面，按规则选牌，不评估胜率。</p>
  <h3>从 2 打到过 A</h3><p>双方各自升级。拿头游的一方，搭档是二游、三游、末游时分别升 3、2、1 级。双上立即结束本副。下一副打赢家的新级别，最高到 A。必须在自己打 A 时拿头游且搭档不是末游才过关。未过关保留 A，可再打，不限次数。</p>
  <h3>进贡与还贡</h3><p>末游向头游进最大牌，红桃级牌除外。双下时两人各进一张，大的给头游，小的给二游。同大时头游的下家给头游。收贡者还一张不超过 10 的牌，级牌按大牌算，没有可还的小牌时还最小牌。给头游进贡的人先出。进贡方合计持有两张大王时抗贡，头游先出。</p>
  <h3>进度和复盘</h3><p>选「慢速」每家至少停留两秒。点双方级别看本场记分。浏览器自动保存当前场次，点「下一副」保留升级进度。「新开一场」会清零。赛后可逐手复盘，往局保留 20 副。原局续打仅练该副，不计入本场。</p></article>`,btn('close','回到实战','play','primary'));
 }
 $('dialog').addEventListener('close',()=>{if(matchLive)queueBot()});
 function matchHand(){
+ const groups=rackActive();
+ if(groups)return groups.moves.flatMap(m=>m.c);
  const h=E.order(game.board.h[0],game.L);
  if(matchSort==='count'){
   const count=Array(15).fill(0);for(const c of h)count[E.rank(c)]++;
@@ -145,6 +150,7 @@ function matchClick(k,b){
  case 'new':return matchConfig();
  case 'deal':{
   const f=+$('mFirst').value;
+  rackLeave();
   stopMatchBot();
   game=Match.create({seed:matchRand(),first:f===4?matchRand()%4:f,bank:+$('mBank').value,L:+$('mLevel').value});
   tributePick=null;matchPaused=false;matchPicked=[];closeModal();saveMatch();drawMatch();queueBot();return;
@@ -153,12 +159,16 @@ function matchClick(k,b){
   stopMatchBot();matchPaused=!matchPaused;drawMatch();queueBot();return;
  case 'exit':leaveMatch();return;
  case 'fast':matchSpeed=75;matchBusy?.schedule?.();drawMatch();return;
- case 'clear':matchPicked=[];paintPicked();return;
+ case 'clear':rackManual();matchPicked=[];paintPicked();return;
+ case 'arrange':return rackArrange();
+ case 'layout':return rackArrange(+b.dataset.plan);
+ case 'group':return rackGroup(+b.dataset.group);
+ case 'suggest':return rackSuggest();
  case 'sort':{
-  const old=matchHand(),cs=matchPicked.map(i=>old[i]);
-  matchSort=matchSort==='rank'?'count':matchSort==='count'?'suit':'rank';keep('playSort',matchSort);
-  const hand=matchHand();matchPicked=cs.map(c=>{const i=hand.indexOf(c);hand[i]=-1;return i});
-  drawMatch();return;
+  return rackChange(()=>{
+   if(rackSession){rackReset();return}
+   matchSort=matchSort==='rank'?'count':matchSort==='count'?'suit':'rank';keep('playSort',matchSort);
+  });
  }
  }
  if(game.exchange?.pending||matchPaused||board.turn===-1)return;
@@ -171,19 +181,24 @@ function matchClick(k,b){
  }
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='mChoice'&&matchLive){
+  const m=matchChoices()[+e.target.value];
+  if(m){rackManual();rackDeclaration=E.key(m);paintPicked()}
+  return;
+ }
  if(e.target.id!=='mSpeed'||!matchLive)return;
  const v=+e.target.value;
  if(matchDelays.some(([ms])=>ms===v)){matchSpeed=v;keep('playSpeed',v);matchBusy?.schedule?.()}
 });
 function toggleMatchCard(i){
  if(!matchLive||matchLost||matchPaused||game.board.turn===-1||!Number.isInteger(i)||i<0||i>=game.board.h[0].length)return;
- const idx=matchPicked.indexOf(i);
+ rackManual();const idx=matchPicked.indexOf(i);
  if(idx<0)matchPicked.push(i);else matchPicked.splice(idx,1);
  paintPicked();
 }
 function paintPicked(){
  const rack=$('mCards');if(!rack)return;
- for(const el of rack.querySelectorAll('button')){
+ for(const el of rack.querySelectorAll('[data-i]')){
   const on=matchPicked.includes(+el.dataset.i);
   el.setAttribute('aria-pressed',String(on));el.classList.toggle('picked',on);
  }
@@ -203,7 +218,7 @@ $('arena').addEventListener('pointermove',e=>{
  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]');if(!target)return;
  const j=+target.dataset.i;
  if(j===d.last)return;
- d.last=j;d.moved=true;
+ d.last=j;d.moved=true;rackManual();
  const set=new Set(d.before);
  for(let i=Math.min(j,d.first);i<=Math.max(j,d.first);i++)d.add?set.add(i):set.delete(i);
  matchPicked=[...set];paintPicked();

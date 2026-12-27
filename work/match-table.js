@@ -7,11 +7,12 @@ function matchActions(){
  if(!b.h[0].length)return '<span class="muted">你已出完，正在观战</span>'+(matchSpeed===75?'':btn('match:fast','极速观战','skip','btn mini'));
  const my=b.turn===0,sel=matchPicked.length,opts=my?matchChoices():[];
  const pass=!!b.top&&my;
- const impossible=pass&&!E.gen(b.h[0],game.L).some(m=>E.beats(m,b.top,game.L))&&!E.gen(b.h[0],game.L,true).some(m=>E.beats(m,b.top,game.L));
+ const hints=rackHints(),impossible=pass&&!hints.moves.length;
+ const declared=Math.max(0,opts.findIndex(m=>E.key(m)===rackDeclaration));
  let note=my?!b.top?'点选手牌，自由领出':impossible?'没有能接的牌':'跟出更大的牌，或过牌':'等待出牌时可以先选牌';
- if(sel)note=!my?'已预选 '+sel+' 张':opts.length>1?select('mChoice',opts.map((a,i)=>[i,E.name(a)]),0,'声明出牌类型'):opts.length?E.name(opts[0]):E.identify(matchPicked.map(i=>matchHand()[i]),game.L).length?'不能压过桌面的牌':'所选牌不能组成一手';
+ if(sel)note=!my?'已预选 '+sel+' 张':opts.length>1?select('mChoice',opts.map((a,i)=>[i,E.name(a)]),declared,'声明出牌类型'):opts.length?E.name(opts[0]):E.identify(matchPicked.map(i=>matchHand()[i]),game.L).length?'不能压过桌面的牌':'所选牌不能组成一手';
  return `<div class="m-declare"><span class="${sel&&my&&!opts.length?'bad':opts.length?'good':''}">${note}</span>${sel?btn('match:clear','取消选择','','link small'):''}</div>
- <div class="m-controls">${btn('match:pass','过牌','',impossible?'primary':'btn',pass?'':'disabled')}${btn('match:play','出牌','arrow','primary',my&&opts.length?'':'disabled')}</div>`;
+ <div class="m-controls">${rackAssistButton(hints)}${btn('match:pass','过牌','',impossible?'primary':'btn',pass?'':'disabled')}${btn('match:play','出牌','arrow','primary',my&&opts.length?'':'disabled')}</div>`;
 }
 function matchSeat(i){
  const b=game.board,n=b.h[i].length,partner=i===2;
@@ -59,6 +60,7 @@ function matchFeed(){
 }
 function drawMatch(){
  if(!matchLive)return;
+ rackSync();
  if(game.exchange?.pending&&!matchLost)return seriesTable();
  const b=game.board,out=Match.outcome(game),n=b.h[0].length;
  const errors=game.events.filter(e=>e.source==='rule').length;
@@ -73,9 +75,9 @@ function drawMatch(){
  ${out?matchResult(out):[1,2,3].map(matchSeat).join('')+matchMiddle()+`<div class="m-turn ${b.turn===0&&!wait?'on':''}" role="status"><i></i>${matchStatus()}</div>`}
  </section>${matchFeed()}</div>
  <section class="m-hand">
- ${!out&&n?`<div class="between"><div class="inline"><h3>我的手牌</h3><span class="muted">${n} 张</span><small class="warn">♥ ${E.face(game.L)} 逢人配</small></div>
- ${btn('match:sort',{rank:'按点数',count:'按张数',suit:'按花色'}[matchSort],'layers','link','title="切换到另一种排序"')}</div>
- ${seriesReceipt()}<div id="mCards"></div>`:''}
+ ${!out&&n?`<div class="between r-heading"><div class="inline"><h3>我的手牌</h3><span class="muted">${n} 张</span><small class="warn">♥ ${E.face(game.L)} 逢人配</small></div>
+ ${rackCommands()}</div>
+ ${seriesReceipt()}${rackTabs()}<div id="mCards"></div>`:''}
  <div id="mActions" class="${out||wait||!n?'solo':''}">${matchActions()}</div>
  </section>
  ${out&&!fieldBranch?fieldEnd():''}
@@ -86,6 +88,7 @@ function drawMatch(){
 }
 function drawRack(){
  const rack=$('mCards');if(!rack)return;
+ const plan=rackActive();if(plan)return drawGrouped(rack,plan);
  const width=rack.clientWidth||800,h=matchHand();
  const minStep=width<305?18:width<355?20:width<380?22:width<580?25:width<840?29:32;
  const maximum=width<305?36:width<355?44:width<580?52:width<965?62:72;

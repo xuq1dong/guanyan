@@ -1,0 +1,61 @@
+.r-commands,.r-tabs,.r-tabs>div,#mCards.r-groups,.r-set{display:flex;align-items:center}
+.r-heading,.r-tabs,.r-tabs>div{flex-wrap:wrap}
+.r-heading,.r-commands,.r-tabs{gap:10px}
+.r-commands{margin-left:auto}
+.r-commands .r-arrange,.m-controls .r-assist{color:var(--mint);border-color:#37635a;background:#132e2b}
+.r-commands .r-arrange:hover:not(:disabled),.m-controls .r-assist:hover:not(:disabled){background:#1a453e;border-color:var(--mint)}
+.r-arrange .ico,.r-assist .ico{width:16px;height:16px}
+.r-tabs{justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.r-tabs>div{gap:5px}
+.r-tabs button{font-size:13px;border-radius:7px;padding:5px 10px;color:#b1bfce}
+.r-tabs button.on{background:#1a4039;color:var(--mint);font-weight:600}
+.r-tabs small{font-size:12px;color:#a6bbc9}
+#mCards.r-groups{flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:var(--gap);row-gap:19px;padding-top:24px;padding-bottom:8px}
+.r-set{flex-direction:column;gap:4px}
+.r-set .r-label{display:block;color:#aac0d1;background:#1a2530;border-radius:5px;line-height:1.55;font-size:12px;width:100%;padding:2px 3px;white-space:nowrap;touch-action:manipulation}
+.r-set.bomb .r-label{background:#382f21;color:#ffda8f}
+.r-set .r-label:hover,.r-set:not(:has(.card:not(.picked))) .r-label{background:#1c433b;color:var(--mint)}
+.m-controls{flex-shrink:0}
+.m-controls button.r-assist{min-width:135px}
+.m-declare{min-width:0;flex-wrap:wrap;gap:8px}
+.m-declare select{max-width:100%}
+@media(min-width:961px){
+ #arena:has(.r-tabs){--desk:clamp(290px,calc(100svh - 510px),500px)}
+ #arena:has(.r-tabs) .m-hand{margin-top:12px;padding-block:12px}
+ #arena:has(.r-tabs) .r-tabs{margin-top:7px;padding-top:7px}
+ #arena:has(.r-tabs) .m-seat.ms2{top:3%}
+ #arena:has(.r-tabs) .m-turn{bottom:4%}
+}
+@media(min-width:651px) and (max-width:810px){
+ .m-controls{gap:6px}.m-controls button{min-width:78px;padding-inline:11px}
+ .m-controls button.r-assist{min-width:120px;padding-inline:8px;font-size:13px}
+}
+@media(max-width:650px){
+ #arena:has(.r-tabs){--desk:clamp(230px,calc(100svh - 600px),320px)}
+ #arena:has(.r-tabs) .ms2{top:3%}
+ #arena:has(.r-tabs) .m-turn{bottom:3%;padding:4px 11px}
+ #arena:has(.r-tabs) .m-empty .m-emblem{display:none}
+ #arena:has(.r-tabs) .m-played{gap:4px;top:56%}
+ #arena:has(.r-tabs) .m-played.spread .card{--cw:26px}
+ #mCards.r-groups{touch-action:pan-y}
+ .r-heading,.r-commands,.r-tabs{gap:6px}
+ .r-commands button{font-size:12px}.r-commands .btn.mini{padding:0 9px;min-height:31px}
+ .r-tabs{margin-top:7px;padding-top:6px}.r-tabs>div{gap:3px}
+ .r-tabs button{font-size:12px;padding:4px 6px}
+ .r-tabs small{font-size:11px}.r-set .r-label{font-size:11px;padding:2px 1px}
+ .m-controls{gap:6px}.m-controls button{font-size:14px;padding:0 7px}
+ .m-controls button.r-assist{min-width:0;flex:1.5;font-size:13px}
+ #mCards.r-groups{padding:19px 0 6px;row-gap:14px}
+}
+@media(max-width:445px){
+ .r-commands .ico,.m-controls .ico{display:none}
+ .r-heading .inline h3{display:none}
+ .r-commands .btn.mini{padding:0 6px}
+ .m-controls button.r-assist{white-space:nowrap}
+ .r-heading .inline{font-size:12px;gap:4px}.r-heading .inline .warn{font-size:11px}
+}
+@media(max-width:370px){
+ .m-controls button.r-assist{font-size:12px;padding-inline:2px}
+ .r-commands .btn.mini,.r-commands .link{font-size:11px}
+ .r-set .r-label{font-size:10px}
+}
