@@ -1,6 +1,14 @@
 let menuGroup='all',sessionIds=null;
 const storedProgress=()=>load('drillProgress2',{});
 function markDrill(best,picked,method,needsReview){
+ if(fieldRetry&&!revealed){
+  const entry=fieldFind(fieldRetry);
+  if(entry){
+   const {same,ref}=fieldGrade(entry,picked.m);
+   markRound({m:ref},picked,method,!same);
+  }
+  return;
+ }
  logAttempt(best,picked,method,needsReview);
  markRound(best,picked,method,needsReview);
  if(mode!=='train'||pos.drill==null||pos.ply!=null||revealed)return;

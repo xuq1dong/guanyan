@@ -6,6 +6,16 @@ const url='http://127.0.0.1:18765/';
  try{
  const errors=[],bad=[];
  const page=await browser.newPage({viewport:{width:1366,height:800}});
+ const outside=[],calls=[];
+ // Preserve local HTTP and workers, block all browser requests to the Internet.
+ await page.context().route('**/*',route=>{
+  const u=new URL(route.request().url());
+  if(u.origin===new URL(url).origin||['data:','blob:'].includes(u.protocol)){
+   if(u.pathname==='/api/analyze')calls.push(u.pathname);
+   return route.continue();
+  }
+  outside.push(u.origin);return route.abort();
+ });
  page.setDefaultTimeout(7500);
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  page.on('response',async r=>{if(r.url().includes('analyze')&&!r.ok()){bad.push(r.status());console.error('AI response',r.status(),await r.text())}});
@@ -79,6 +89,7 @@ const url='http://127.0.0.1:18765/';
  await click('new');await page.selectOption('#mFirst','0');await click('deal');await ready();
  assert.equal((await saved()).log.length,0);assert.equal(await hand.count(),27);
  assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
- console.log('Match passed');
+ assert(calls.length>0);assert.deepEqual(outside,[]);
+ console.log('Offline browser match passed, local AI requests',calls.length,'external requests',outside.length);
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -75,13 +75,13 @@ function record(best,picked){
  const miss=best.ev-picked.ev>(uncertainty(best,picked)||0)+.0001;
  if(miss)list.unshift(pos);
  markDrill(best,picked,result.method,miss);
- keep('mistakes',list.slice(0,100));
+ if(!fieldRetry)keep('mistakes',list.slice(0,100));
 }
 function questions(){
  return `<div class="resulthead"><div class="inline">${ic('target')}<h2>这手你会怎么出？</h2></div>${inRound?'':btn('roundMenu','十题小练','target','btn mini')}</div>
  <div class="detail"><p class="hint">${pos.drill!=null&&pos.ply==null?'同牌训练 '+dnum(pos.drill)+' / 200。可在牌桌上查看公开牌谱。':''}选择一种打法，或点选手牌自由作答。提交后查看${usingAI()?modelType()==='network'?' guandan-rl 网络估值':' guandan-rl 首选和估值':'收益与推演'}。</p></div>
  <div class="groups">${trial.slice(0,allOptions?trial.length:12).map((m,i)=>btn('answer:'+i,`<span class="label">${E.name(m)}</span><span class="cardline">${cards(m.c)}</span>${ic('arrow')}`,'','group')).join('')}${trial.length>12?btn('allOptions',allOptions?'收起候选':'展开全部 '+trial.length+' 种出法','layers','btn mini wide'):''}</div>
- <div class="detail"><p class="hint">${usingAI()?'与 AI 首选不同的出法会收入错题本，供复盘。已验证所有分牌下都同分的出法除外。':'精算时按净升级判分。模拟时，收益差超过抽样误差才加入错题本。'}</p></div>`;
+ <div class="detail"><p class="hint">${fieldRetry?'按原复盘建议记录改正进度，其他选择可保留再练。':usingAI()?'与 AI 首选不同的出法会收入错题本，供复盘。已验证所有分牌下都同分的出法除外。':'精算时按净升级判分。模拟时，收益差超过抽样误差才加入错题本。'}</p></div>`;
 }
 function drawRight(){
  if($('remain'))$('remain').innerHTML=remainder();
@@ -89,7 +89,7 @@ function drawRight(){
  if(aiNote)$('right').insertAdjacentHTML('afterbegin',`<div class="fallback">${esc(aiNote)}</div>`);
  const comparisonText=compareEngines();if(comparisonText)$('right').insertAdjacentHTML('afterbegin',comparisonText);
  const engineHint=simAdvice();if(engineHint)$('right').insertAdjacentHTML('afterbegin',engineHint);
- const bar=roundBar()+reviewBar();if(bar)$('right').insertAdjacentHTML('afterbegin',bar);
+ const bar=roundBar()+reviewBar()+fieldFeedback();if(bar)$('right').insertAdjacentHTML('afterbegin',bar);
  if(result?.rows?.length>1&&!pending){
   const spot=$('right').querySelector('.meta');
   if(spot)spot.insertAdjacentHTML('afterend',`<div class="reason-link"><span>${choice().m.c.length?'比较拆牌代价和下一轮领出':'让过后谁能拿到牌权？'}</span>${btn('guide','拆牌与牌权','arrowup','link small')}</div>`);

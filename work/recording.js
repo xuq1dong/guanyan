@@ -77,7 +77,10 @@ function checkedLog(p){
  if(p.publicLog==null)return undefined;
  if(!Array.isArray(p.publicLog)||!p.publicLog.length||p.publicLog.some(x=>!Array.isArray(x)))throw Error('牌谱记录格式不正确');
  const raw=importSteps(p.L,p.bank,p.publicLog[0][0],p.h[0],p.publicLog);
- if(['n','h','owner','dead','table','decl','out'].some(k=>JSON.stringify(p[k])!==JSON.stringify(raw[k])))throw Error('牌谱与当前手牌、桌面或余牌数不一致');
+ // The order of dead cards may differ after removing a duplicate table card.
+ // The chronological log above is still replayed and validated move by move.
+ if(JSON.stringify(E.sorted(p.dead))!==JSON.stringify(E.sorted(raw.dead))||
+    ['n','h','owner','table','decl','out'].some(k=>JSON.stringify(p[k])!==JSON.stringify(raw[k])))throw Error('牌谱与当前手牌、桌面或余牌数不一致');
  return raw.publicLog;
 }
 function recordText(events,L){

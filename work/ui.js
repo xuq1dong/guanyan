@@ -100,10 +100,10 @@ function clear(){stop();comparison=null;revealed=null;liveStudy=null;aiNote='';m
 function stored(title=pos.title){
  return {...clean({...pos,title}),analysis:{amount,seed,style,engine:engineMode,pins:pins.filter(m=>m.c.length).map(m=>({c:m.c,id:E.key(m)}))}};
 }
-function setPos(p,which=mode,within=false,openDepth=false){
+function setPos(p,which=mode,within=false,openDepth=false,retry=null){
  const v=clean(p);
  if(matchLive)leaveMatch();
- clear();deepMode=false;mode=which;pos=v;inRound=within;engineMode='auto';seed=drills[v.drill]?.seed??1928;
+ clear();fieldRetry=retry;deepMode=false;mode=which;pos=v;inRound=within;engineMode='auto';seed=drills[v.drill]?.seed??1928;
  if(p.analysis&&which!=='train'){
   const data=p.analysis;
   if(['sim','rl'].includes(data.engine)&&modelType()!=='unavailable')engineMode=data.engine;
@@ -131,7 +131,7 @@ function question(){
  const v=E.normalize(pos);
  allOptions=false;
  trial=(pos.drill!=null&&pos.ply==null?drills[pos.drill].options.map(x=>unpack(x,pos.L,v.top)).filter(Boolean):v.known&&v.total<=18?E.root(v):E.shortlist(v).moves).slice();
- shuffleOptions();
+ shuffleOptions();fieldOptions();
  if(usingAI(v)&&(pos.publicLog||pos.ply!=null||pos.drill==null&&!pos.out.length&&(!pos.dead.length&&!pos.h.slice(1).flat().length||v.total<=18)))loadOptions(v);
 }
 function switchMode(which){
@@ -188,10 +188,10 @@ function solve(fallback=false){
 }
 function nav(){
  $('nav').innerHTML=[['solver','牌局求解','solve'],['arrange','起手理牌','layers'],['train','决策训练','target'],['play','整局实战','play']].map(([k,t,i])=>btn('mode:'+k,t,i,(matchLive?'play':mode)===k?'active':'')).join('');
- if(matchLive){$('tools').innerHTML=btn('post:archive','往局复盘','book','', 'aria-label="往局复盘"')+(post?btn('post:explain','评分说明','help','','aria-label="评分说明"'):btn('match:help','实战说明','help','','aria-label="实战说明"'));return}
+ if(matchLive){$('tools').innerHTML=(fieldBranch?'':btn('post:archive','往局复盘','book','', 'aria-label="往局复盘"'))+(post?btn('post:explain','评分说明','help','','aria-label="评分说明"'):btn('match:help','实战说明','help','','aria-label="实战说明"'));return}
  $('tools').innerHTML=btn('library','我的牌谱','book','')+'<i></i>'+btn('help','使用说明','help','');
  const a=mode==='arrange',t=mode==='train';
- $('title').innerHTML=`<div class="row"><h1>${esc(t?'决策训练':a?'起手理牌':pos.title)}</h1>${a?btn('random','换一手','dice','btn mini subtle'):t?btn('mistakes','错题本 '+load('mistakes',[]).length,'book','btn mini subtle'):btn('examples','示例牌局 '+ic('chevron'),'','btn mini subtle')}</div><div class="actions">${t?btn('random',inRound&&roundAt===9&&round?.done.length===10?'本组小结':'下一题','skip'):btn('new','新建牌局','plus','ghost')}${btn('save','保存牌局','book')}</div>`;
+ $('title').innerHTML=`<div class="row"><h1>${esc(t?'决策训练':a?'起手理牌':pos.title)}</h1>${a?btn('random','换一手','dice','btn mini subtle'):t?btn('mistakes','错题本 '+(load('mistakes',[]).length+fieldPlan(0).pending.length),'book','btn mini subtle'):btn('examples','示例牌局 '+ic('chevron'),'','btn mini subtle')}</div><div class="actions">${t?btn('random',inRound&&roundAt===9&&round?.done.length===10?'本组小结':fieldRetry&&!inRound?'下一道错题':'下一题','skip'):btn('new','新建牌局','plus','ghost')}${btn('save','保存牌局','book')}</div>`;
  if(t)$('title').querySelector('.row').insertAdjacentHTML('beforeend',btn('journal','训练档案','chart','btn mini subtle journal-link'));
  $('foot').innerHTML=ic('safe')+`<span>所有计算均在本机完成 · ${a?'按牌型组合估算手数，不考虑对手跟牌。':'明牌残局优先精算 · 暗牌建议与模拟结果仅供训练，不代表 GTO 均衡。'}</span>`;
 }

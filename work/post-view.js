@@ -163,6 +163,7 @@ function postDetail(){
   <section class="pr-why"><h3>为什么</h3>${postReasons(x,A,B)}</section>
   ${r.alt?`<div class="pr-versus">${postSide(x,m,A,true)}${postSide(x,r.alt,B,false)}</div>`:''}
   ${r.alt?postEvidence(x):''}
+  ${!ctx.demo&&fieldRed(r.kind)?'<div class="field-tools">'+fieldActions(fieldId(ctx.data)+'-'+x.t)+'</div>':''}
   <div class="pr-check" id="prReveal">${btn('post:reveal',p.n.reduce((a,b)=>a+b)<=18?'揭牌核验 · 明牌精算':'查看当时四家手牌','eye','btn mini')}
   <small>只作事后核对，原评价保持不变</small></div></div>`;
  }else analysis=`<div class="pr-wait">${ic('chart')}<b>你选了${E.name(m)}</b><p>${ctx.busy===x?'正在比较两种出法，先看看当时的手牌。':'当前分析结束后优先计算这一手。'}</p></div>`;
@@ -193,7 +194,7 @@ function postMount(){
  const g=post.match,end=Match.outcome(g);
  $('arena').innerHTML=`<div id="post">
  <div class="pr-heading"><div class="inline"><h1>${post.demo?'示例复盘':'逐手复盘'}</h1><span>打 ${E.face(g.L)}　·　${g.bank?'对方':'我方'}打级　·　我方 ${signed(end.score,0)} 级</span></div>
- ${btn('post:back','返回牌桌','','btn mini')}</div>
+ <div class="field-tools">${post.demo?'':'<div id="prField"></div>'+btn('journal','训练档案','chart','btn mini')}${btn('post:back','返回牌桌','','btn mini')}</div></div>
  <div id="prSummary"></div>
  <div class="pr-columns"><aside class="pr-sidebar"><div class="pr-listhead"><b>我的每一步</b><span id="prRatio"></span></div>
  <div id="prList"></div></aside><article id="prDetail"></article></div>
@@ -202,6 +203,8 @@ function postMount(){
 }
 function postProgress(){
  const {list,filter,busy}=post;
+ if($('prField'))$('prField').innerHTML=btn('mistakes','错题本'+(post.synced?' · 本副 '+post.synced.items:post.synced===null?' · 未保存':''),'book','btn mini');
+ fieldNotice();
  const n=list.length,finished=list.filter(x=>x.answer).length;
  const count=(...k)=>list.filter(x=>k.includes(x.answer?.kind)).length;
  const best=list.filter(x=>['major','review'].includes(x.answer?.kind)).sort((a,b)=>b.answer.diff-a.answer.diff)[0];

@@ -14,18 +14,24 @@ const topicLabel=k=>topics.find(x=>x[0]===k)?.[1]||'综合练习';
 let inRound=false;
 function validRun(r){
  if(!r||!topics.some(t=>t[0]===r.key)||!Array.isArray(r.ids)||!Array.isArray(r.done))return false;
- return r.ids.length===10&&new Set(r.ids).size===10&&r.ids.every(x=>Number.isInteger(x)&&x>=0&&x<choicesIndex.length)&&r.done.length<=10&&r.done.every(x=>x&&['ai','sim','exact'].includes(x.method)&&typeof x.mine==='string'&&typeof x.ref==='string'&&x.mine.length<=120&&x.ref.length<=120&&typeof x.review==='boolean'&&typeof x.same==='boolean');
+ return r.ids.length===10&&new Set(r.ids).size===10&&r.ids.every(x=>Number.isInteger(x)&&x>=0&&x<choicesIndex.length||typeof x==='string'&&/^\d{1,10}-\d{1,2}-[01]-[0-3]-\d{1,10}-\d{1,3}$/.test(x))&&r.done.length<=10&&r.done.every(x=>x&&['ai','sim','exact'].includes(x.method)&&typeof x.mine==='string'&&typeof x.ref==='string'&&x.mine.length<=120&&x.ref.length<=120&&typeof x.review==='boolean'&&typeof x.same==='boolean');
 }
 function readRun(){const r=load('run2',null);return validRun(r)?r:null}
 let round=readRun(),roundAt=0;
 function roundItem(ix){
+ if(typeof ix==='string')return fieldQuestion(fieldFind(ix)).p;
  const [id,t]=choicesIndex[ix];
  return t<0?drillPos(id):replayState(id,t);
 }
 function roundStart(index){
  if(!round||index<0||index>=10)return;
- const p=roundItem(round.ids[index]);
- roundAt=index;closeModal();setPos(p,'train',true);
+ let id=round.ids[index];
+ if(typeof id==='string'&&!fieldRed(fieldFind(id)?.row.kind)){
+  id=chooseFocused(round.key).find(n=>!round.ids.includes(n));
+  if(id==null)return toast('原局已过期，请重新生成专项');
+  round.ids[index]=id;keep('run2',round);toast('原局已过期，补入一道同类题');
+ }
+ roundAt=index;closeModal();setPos(roundItem(id),'train',true,false,typeof id==='string'?id:null);
  if(window.innerWidth<900)document.getElementById('title').scrollIntoView({block:'start'});
 }
 function newRound(key){
@@ -46,8 +52,13 @@ function newRound(key){
 }
 function markRound(best,picked,method,review){
  if(!inRound||revealed||!round||round.done.length!==roundAt)return;
- const [i,t]=choicesIndex[round.ids[roundAt]];
- if(pos.drill!==i||(pos.ply??-1)!==t)return;
+ const id=round.ids[roundAt];
+ if(typeof id==='string'){
+  if(fieldRetry!==id)return;
+ }else{
+  const [i,t]=choicesIndex[id];
+  if(pos.drill!==i||(pos.ply??-1)!==t)return;
+ }
  const name=m=>E.name(m)+(m.c.length?' '+m.c.map(E.str).join(''):'');
  round.done.push({method,mine:name(picked.m),ref:name(best.m),review:!!review,same:E.key(best.m)===E.key(picked.m)});
  keep('run2',round);
@@ -73,16 +84,18 @@ function roundBar(){
  if(!inRound||mode!=='train'||!round)return '';
  const ready=roundAt<round.done.length;
  const msg=roundAt===9&&ready?'查看小结':ready?'下一题':'稍后再练';
- return `<div class="roundbar"><div class="between"><b>${topicLabel(round.key)} · ${roundAt+1} / 10</b><div class="inline">${btn('reportRound','本组','','link small')}${btn('stepRound',msg,ready?'skip':'','btn mini')}</div></div>
+ return `<div class="roundbar"><div class="between"><b>${round.theme&&Object.hasOwn(fieldThemes,round.theme)?'实战专项':topicLabel(round.key)} · ${roundAt+1} / 10</b><div class="inline">${btn('reportRound','本组','','link small')}${btn('stepRound',msg,ready?'skip':'','btn mini')}</div></div>
  <div class="roundmeter">${round.ids.map((_,j)=>`<i class="${j===roundAt?'here ':''}${j<round.done.length?round.done[j].review?'again':'ok':''}"></i>`).join('')}</div></div>`;
 }
 function showRound(){
  if(!round)return roundMenu();
  const n=round.done.length,r=round.done.filter(o=>o.review).length;
  const body=round.done.map((a,j)=>{
-  const [i,t,ncard]=choicesIndex[round.ids[j]];
-  return btn('repeatRound:'+j,`<span class="small">${j+1}. ${dnum(i)} · ${ncard} 张 <b class="${a.review?'warn':'good'}">${a.review?'待复盘':a.same?'一致':'接近'}</b></span>
-   <span><b>${esc(a.mine)}</b><small>${a.method==='ai'?'AI':a.method==='exact'?'精算':'模拟'}首选　${esc(a.ref)}</small></span>${ic('repeat')}`,'','attempt',`title="回看第 ${j+1} 手"`);
+  const id=round.ids[j],personal=typeof id==='string';
+  const [i,t,ncard]=choicesIndex[id]||[];
+  const label=personal?'实战原题':dnum(i)+' · '+ncard+' 张';
+  return btn('repeatRound:'+j,`<span class="small">${j+1}. ${label} <b class="${a.review?'warn':'good'}">${a.review?'待复盘':a.same?'一致':'接近'}</b></span>
+   <span><b>${esc(a.mine)}</b><small>${personal?'原建议':(a.method==='ai'?'AI':a.method==='exact'?'精算':'模拟')+'首选'}　${esc(a.ref)}</small></span>${ic('repeat')}`,'','attempt',`title="回看第 ${j+1} 手"`);
  }).join('');
  const matches=round.done.filter(x=>x.same).length;
  modal('本组小结 · '+topicLabel(round.key),`<div class="practice-head"><div class="between"><b>已练 ${n} / 10</b><span>与首选一致 ${matches} 题　·　待复盘 ${r} 题</span></div><div class="practice-meter"><i style="width:${n*10}%"></i></div><p class="hint">按每题第一次提交时的引擎记录。与首选不同也可能同样好。点一行重新练习。</p></div>
@@ -91,5 +104,6 @@ function showRound(){
 }
 function repeatRound(i){
  if(!round||!round.done[i])return;
+ if(typeof round.ids[i]==='string')return fieldClick('retry',round.ids[i]);
  closeModal();setPos(roundItem(round.ids[i]),'train');
 }

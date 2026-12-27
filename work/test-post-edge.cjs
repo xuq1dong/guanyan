@@ -19,7 +19,7 @@ function snap(seed){
  const done=()=>page.waitForFunction(()=>document.querySelector('#prSummary')?.innerText.includes('已看完'),{},{timeout:130000});
  await page.goto(url+'#review/demo');await page.waitForSelector('#prList');
  assert.match(await page.locator('.pr-heading h1').innerText(),/示例/);
- await done();assert.equal(await saved('post1'),null);
+ await done();assert.equal(await saved('post1'),null);assert.equal(await saved('field1'),null);
  assert.match(await page.locator('.pr-topline b').innerText(),/11/);
  assert.match(await page.locator('.pr-explain h2').innerText(),/单 5/);
  await shot('demo');

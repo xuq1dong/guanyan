@@ -1,0 +1,25 @@
+.field-end,.field-tools,.field-note,.field-line,.field-theme{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field-end,.field-note,.field-line{justify-content:space-between}
+.field-end,.field-note{padding:12px 16px;font-size:13px;background:#10292a;color:var(--mint);border:1px solid #28504c;border-radius:12px}
+.field-end{margin-top:12px}.field-note{margin:12px}.field-note p{flex-basis:100%;margin:0;color:#d3dfe7;line-height:1.75}
+.field-line{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.field-tools{gap:7px}.field-line small,.field-theme span,.field-progress{font-size:12px;color:var(--muted)}
+.field-line small{display:block;margin-top:5px}
+.field-progress{margin-top:6px}.field-progress:empty{display:none}
+.field-panel,#fieldBook{padding-bottom:12px;border-bottom:1px solid #30404e;margin-bottom:16px}
+.field-panel{padding-top:16px}
+.field-panel .hint,#fieldBook .hint{font-size:12px;line-height:1.75;margin:8px 0 0}
+#fieldBook .study-tabs{margin:12px 0 2px}
+#fieldBook>.between{margin-top:7px;gap:8px}
+.field-themes{margin-top:10px}
+.field-theme{width:100%;padding:10px 0;font-size:13px;text-align:left;border-bottom:1px solid var(--line)}
+.field-theme span{margin-left:auto}.field-theme .ico{width:14px;color:var(--mint)}
+.field-theme:hover,.field-theme:focus-visible{color:var(--mint)}
+@media(max-width:600px){
+ .field-tools{gap:6px}.field-tools .btn.mini{font-size:12px;min-height:32px;padding:0 9px}
+ .field-line,.field-note,.field-end{gap:7px}
+ .field-end,.field-note{font-size:12px;padding:10px}
+ .field-theme{gap:5px}.field-theme span{font-size:11px}
+ .field-line{padding:12px 0}.field-line>div:first-child{width:100%}
+ .field-panel h3,#fieldBook h3{font-size:14px}
+}

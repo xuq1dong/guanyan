@@ -53,6 +53,7 @@ function pin(m){
  solve();
 }
 function click(a,k,n,b){
+ if(a==='field')return fieldClick(k,...b.dataset.a.split(':').slice(2));
  if(a==='post')return postClick(k,b.dataset.a.split(':')[2]);
  if(a==='mode'&&k==='play'&&post)return closePost();
  if(a==='match')return matchClick(k,b);
@@ -140,7 +141,7 @@ function click(a,k,n,b){
  }
  case 'export':exportPos(stored($('name').value.trim()||pos.title));break;
  case 'download':exportPos(load('library',[])[n]);break;
- case 'random':if(inRound){roundNext();break}if(mode==='train'&&drillIndex()!=null){nextDrill();break}closeModal();setPos(randomPos(mode==='arrange'));break;
+ case 'random':if(fieldRetry&&!inRound){fieldNext();break}if(inRound){roundNext();break}if(mode==='train'&&drillIndex()!=null){nextDrill();break}closeModal();setPos(randomPos(mode==='arrange'));break;
  case 'use':setPos(pos,'solver');break;
  case 'pick':{
   const i=selected.indexOf(n);if(i<0)selected.push(n);else selected.splice(i,1);drawHand();break;

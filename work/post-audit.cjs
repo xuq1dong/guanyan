@@ -2,7 +2,7 @@
 const {E,Match,rankKey}=require('./match-audit.cjs'),fs=require('fs'),assert=require('node:assert/strict');
 const lib='const pct=x=>(x*100).toFixed(1)+"%";\n'+['ai.js','recording.js','studies.js','guide.js','post-engine.js','post-view.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n')
 .replace('/*DRILLS*/','[]').replace('/*DISTRIBUTION*/','[]').replace("window.addEventListener('resize',alignPostRow);",'');
-const {PostEngine:P,postSamples,postReasons,moveStructure,postTitle}=new Function('E','Match','seat','matchNames',lib+'\nreturn {PostEngine,postSamples,postReasons,moveStructure,postTitle}')(E,Match,['我','下家','对家','上家'],['头游','二游','三游','末游']);
+const {PostEngine:P,postSamples,postReasons,moveStructure,postTitle,checkedLog}=new Function('E','Match','seat','matchNames',lib+'\nreturn {PostEngine,postSamples,postReasons,moveStructure,postTitle,checkedLog}')(E,Match,['我','下家','对家','上家'],['头游','二游','三游','末游']);
 module.exports={P,postSamples};
 if(require.main===module){
  const stats={games:0,moves:0,turns:0,forced:0,passByChoice:0,leads:0,wind:0,scored:0,distinct:0,restored:0};
@@ -44,6 +44,8 @@ if(require.main===module){
    assert.deepEqual(x.p.out,a.out);assert.deepEqual(x.top,a.top);
    assert.equal(x.p.owner,a.top?a.owner:3);
    assert.deepEqual(x.p.publicLog||[],g.log.slice(0,x.t));
+   assert.deepEqual(checkedLog(x.p)||[],g.log.slice(0,x.t));
+   if(x.t)assert.throws(()=>checkedLog({...x.p,dead:[...x.p.dead,0]}));
    assert.deepEqual(x.req.replay?.moves||[],g.log.slice(0,x.t));
    assert.deepEqual(x.req.h,x.p.h);
    assert.deepEqual([0,...rankKey(x.m,g.L)],data.log[x.t]);

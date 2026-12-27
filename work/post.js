@@ -37,6 +37,7 @@ function postArchive(){
  modal('往局复盘',`<p class="hint">保留本机最近 ${postCap} 副已结束的实战，按归档时间排列。可在「我的牌谱」中全部备份。</p>${entries||'<div class="empty">还没有打完的牌局。结算后就可以逐手复盘。</div>'}`,btn('post:demo','看示例复盘','eye','link')+btn('close','返回','','btn'));
 }
 function postWelcome(demo=false){
+ if(fieldBranch)leaveMatch();
  if(!matchLive)enterMatch(true);
  if(demo){
   const sample=Match.create({seed:200,L:3});
@@ -66,8 +67,10 @@ function stopPost(){
 }
 function closePost(){
  stopPost();closeModal();nav();drawMatch();window.scrollTo(0,0);queueBot();
+ fieldQueue();
 }
 function openPost(data,demo=false){
+ stopFieldJob();
  const match=Match.resume(data),key=postKey(data),list=postMemory.get(key)||PostEngine.timeline(data);
  if(!Match.outcome(match)||!list.length)throw Error('本副尚无可复盘的动作');
  stopMatchBot();stopPost();closeModal();
@@ -95,10 +98,10 @@ async function postScore(ctx,x){
    if(answer)return answer;
   }catch{}
  }
- if(ctx!==post)return;
+ if(ctx.abort.signal.aborted)return;
  let choice=null;
  try{choice=PostEngine.chooseAI(x,await postFetch(ctx,'analyze',x.req,7800))}catch{}
- if(ctx!==post)return;
+ if(ctx.abort.signal.aborted)return;
  return new Promise((resolve,reject)=>{
   ctx.reject=reject;
   const w=ctx.worker??=new Worker(postWorkerURL);
@@ -128,10 +131,11 @@ async function postRun(ctx){
    x.answer={kind:'error'};
   }
   ctx.busy=null;ctx.reject=null;
+  fieldSync(ctx);
   postRefresh(x.i===ctx.index);
  }
  if(ctx!==post)return;
- ctx.worker?.terminate();ctx.worker=null;postProgress();
+ ctx.worker?.terminate();ctx.worker=null;fieldSync(ctx);postProgress();
 }
 function postVisible(){
  const {list,filter}=post;

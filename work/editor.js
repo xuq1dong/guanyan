@@ -89,4 +89,5 @@ function exportPos(p){
 function library(mist=false){
  const key=mist?'mistakes':'library',items=load(key,[]);
  modal(mist?'错题本':'我的牌谱',`${mist?'<p class="hint">这里也收录与 AI 首选不同的出法，方便重练。意见不同不一定代表失误。</p>':`<div class="backup-line"><div>牌谱、错题和练习进度<small>备份可用「导入牌局文件」合并</small></div>${btn('backup','全部备份','down','link')}</div>`}<div class="list">${items.length?items.map((p,i)=>`<div class="item"><button class="grow" data-a="${mist?'redo':'open'}:${i}"><strong>${esc(p.title)}</strong><span class="muted small">打 ${E.face(p.L)} · ${p.h[0].length} 张</span></button>${mist?btn('redo:'+i,'重练','repeat','link'):btn('download:'+i,'','down','link','title="导出"')}${btn('delete:'+i+':'+key,'','trash','link','title="删除"')}</div>`).join(''):`<div class="empty">${ic('book')}${mist?'暂无错题':'还没有保存的牌局'}</div>`}</div>`,mist?btn('random','继续训练','arrow','primary'):`${btn('recordWindow','录入牌谱','edit','link')}<label class="btn file">导入牌局文件<input id="file" type="file" accept=".json,application/json"></label>${btn('save','保存当前牌局','book','primary')}`);
+ if(mist)fieldMountBook();
 }

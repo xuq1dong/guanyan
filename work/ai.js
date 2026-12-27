@@ -54,7 +54,7 @@ async function loadOptions(v){
    }
   }
  }catch(e){/* Retain the local list. The grading step will retry the model. */}
- finally{clearTimeout(timeout);if(ctl===requestCtl){pending='';requestCtl=null;render()}}
+ finally{clearTimeout(timeout);if(ctl===requestCtl){pending='';requestCtl=null;fieldOptions();render()}}
 }
 function drillIndex(){return revealed?.original.drill??pos.drill}
 async function openReview(b){
@@ -174,7 +174,7 @@ async function runAI(){
     const review=picked!==best&&!tiedInAllDeals(best,picked);
     if(review)list.unshift(pos);
     markDrill(best,picked,'ai',review);
-    keep('mistakes',list.slice(0,100));marked=true;
+    if(!fieldRetry)keep('mistakes',list.slice(0,100));marked=true;
    }
   }
   render();

@@ -53,17 +53,17 @@ function journalStats(days,list=getJournal(),now=Date.now()){
  const target=sorted[0]||null;
  return {recent,spots,target,stats};
 }
-function chooseFocused(key,list=getJournal(),rng=Math.random,from=0){
+function chooseFocused(key,list=getJournal(),rng=Math.random,from=0,scene=null){
  const test=topics.find(x=>x[0]===key)?.[2];if(!test)return [];
  const seen=new Map();
  for(const q of list)if(q.idx>=0)seen.set(q.idx,q);
- const picks=[],games=new Set(),pool=choicesIndex.map((x,i)=>i).filter(i=>test(choicesIndex[i]));
+ const picks=[],games=new Set(),pool=choicesIndex.map((x,i)=>i).filter(i=>test(choicesIndex[i])&&(!scene||scene(choicesIndex[i])));
  function add(i){
   if(games.has(choicesIndex[i][0])||picks.length===10)return;
   picks.push(i);games.add(choicesIndex[i][0]);
  }
  const redo=pool.filter(i=>seen.get(i)?.review&&seen.get(i).t>=from).sort((a,b)=>seen.get(a).t-seen.get(b).t);
- for(const i of redo){if(picks.length>=3)break;add(i)}
+ if(!scene)for(const i of redo){if(picks.length>=3)break;add(i)}
  const unseen=pool.filter(i=>!seen.has(i));
  for(let j=unseen.length-1;j>0;j--){const a=Math.floor(rng()*(j+1));[unseen[j],unseen[a]]=[unseen[a],unseen[j]]}
  for(const i of unseen){if(picks.length===10)break;add(i)}
@@ -82,7 +82,9 @@ function focusedRound(key,confirmed=false){
 }
 function openJournal(days=journalPeriod){
  journalPeriod=days;
- const {recent,spots,target,stats}=journalStats(days);
+ const plan=fieldPlan(days);
+ const live=plan.all.map(({d,row,key})=>({id:'m-'+key,idx:-1,t:d.at,mask:row.mask,review:fieldRed(row.kind)&&!row.done}));
+ const {recent,spots,target,stats}=journalStats(days,getJournal().concat(live));
  const count=spots.filter(a=>a.review).length;
  const activeDays=new Set(recent.map(a=>new Date(a.t).toDateString())).size;
  const summary=target?`${target.name}的 ${target.n} 个决策中有 ${target.r} 个待复盘。优先从时段内的题库记录取最多 3 个待复盘题，再从同类新题补齐。`:stats.slice(0,5).some(s=>s.n>=4)?'样本足够的场景都没有待复盘题，可以换一组新题巩固。':'每个场景积累至少 4 个决策后，再根据待复盘比例推荐专项。现在可以先练一组综合题。';
@@ -94,11 +96,12 @@ function openJournal(days=journalPeriod){
  }).join('');
  const heading=`<div class="study-tabs">${[[7,'近 7 天'],[30,'近 30 天'],[0,'全部记录']].map(([i,k])=>btn('journal:'+i,k,'',days===i?'on':'')).join('')}</div>
  <div class="jsummary">${[['练习天数',activeDays],['累计作答',recent.length],['待复盘 / 决策',count+' / '+spots.length]].map(([label,v])=>`<div><small>${label}</small><b class="num">${v}</b></div>`).join('')}</div>
- <div class="jtarget"><div class="between"><strong>${target?'建议练习 · '+target.name:'先来一组综合练习'}</strong>${btn('focus:'+(target?.key||'mixed'),'练十题','target','primary mini')}</div><p class="hint">${summary}</p></div>`;
+ ${fieldPanel(plan)}
+ ${plan.target?'':'<div class="jtarget"><div class="between"><strong>'+ (target?'建议练习 · '+target.name:'先来一组综合练习')+'</strong>'+btn('focus:'+(target?.key||'mixed'),'练十题','target','primary mini')+'</div><p class="hint">'+summary+'</p></div>'}`;
  modal('训练档案',heading+`<div class="between jcaption"><b>分场景复盘</b><span>待复盘 / 决策数</span></div>
  ${statsHTML}<p class="hint">点场景可专项练习。题库内同一步按所选时段最近一次作答统计，自录与随机题按次统计。场景可重叠。AI 分歧只提示复盘，不能直接当作错误。</p>
  ${last?'<div class="jcaption"><b>最近待复盘</b></div>'+last:''}
  <details class="jinfo"><summary>推荐和记录规则</summary><p class="hint">从领出、跟牌、对家出牌、有炸可用和对手报单中，选择至少有 4 个决策且仍有待复盘题的场景。按（待复盘数 + 1）除以（决策数 + 4）排序，减小小样本的影响。新题不够时补入较早做过的题。每组选择十副不同的牌。</p><p class="hint">只计有选择的首次提交，切换引擎和揭牌不重复记录。本机保留最近 3,000 次，旧题库只迁移各题最后一次记录。自录题在档案中只记场景和结果。可通过「我的牌谱」备份。</p></details>`,
  btn('roundMenu','十题小练','target','link')+btn('scorecard:1','残局收益报告','chart','btn'),'bigger journal');
- document.querySelector('#dialog .content').scrollTop=0;
+ document.querySelector('#dialog .content').scrollTop=0;fieldNotice();
 }

@@ -19,7 +19,7 @@ function matchConflict(){
  if(!post)drawMatch();toast('其他标签页已更改这副牌，请重新载入');
 }
 window.addEventListener('storage',e=>{
- if(matchLive&&(e.key===null||e.key==='gy1.match1')&&e.newValue!==matchSaved)matchConflict();
+ if(matchLive&&!fieldBranch&&(e.key===null||e.key==='gy1.match1')&&e.newValue!==matchSaved)matchConflict();
 });
 function loadMatch(){
  matchPicked=[];matchLost=matchPaused=false;
@@ -37,15 +37,20 @@ function enterMatch(forReview=false){
  matchBack=['#play','#review','#review/demo'].includes(location.hash)?'':location.hash;
  if(location.hash!=='#play')history.replaceState(null,'','#play');
  $('workspace').parentElement.hidden=true;$('arena').hidden=false;
- loadMatch();nav();drawMatch();window.scrollTo(0,0);if(!forReview)queueBot();
+ loadMatch();
+ if(!forReview&&game.board.turn===-1)fieldQueue(Match.snapshot(game));
+ nav();drawMatch();window.scrollTo(0,0);if(!forReview)queueBot();
 }
 function leaveMatch(){
+ const resume=fieldBranch||post&&!post.demo;
  stopPost();
+ fieldBranch=null;
  stopMatchBot();matchLive=false;matchPicked=[];matchPaused=false;
  if(location.hash==='#play')history.replaceState(null,'',matchBack||location.pathname+location.search);
  $('workspace').parentElement.hidden=false;$('arena').hidden=true;$('arena').innerHTML='';
  if(!$('left').children.length)setPos(pos,'solver');
  else {nav();drawHand()}
+ if(resume)fieldQueue();
  window.scrollTo(0,0);
 }
 function stopMatchBot(){
@@ -53,9 +58,15 @@ function stopMatchBot(){
  if(job){job.ctl.abort();clearTimeout(job.timeout);clearTimeout(job.delay)}
 }
 function applyMatch(entry,source){
- Match.step(game,entry,source);
+ const event=Match.step(game,entry,source);
  if(!entry[0])matchPicked=[];
- saveMatch();archiveMatch(game);drawMatch();queueBot();
+ if(fieldBranch){
+  if(game.log.length===fieldBranch.row.t+1)fieldGrade(fieldBranch,event.m);
+  drawMatch();queueBot();return;
+ }
+ saveMatch();archiveMatch(game);
+ if(game.board.turn===-1)fieldQueue(Match.snapshot(game));
+ drawMatch();queueBot();
 }
 async function queueBot(){
  if(!matchLive||post||matchBusy||matchLost||matchPaused||game.board.turn<=0||$('dialog').open)return;
@@ -116,6 +127,7 @@ function matchChoices(){
 }
 function matchClick(k,b){
  if(!matchLive)return;
+ if(fieldBranch&&['new','deal','reload'].includes(k))return;
  if(k==='reload'){stopMatchBot();loadMatch();drawMatch();queueBot();return}
  if(matchLost)return;
  const board=game.board;
