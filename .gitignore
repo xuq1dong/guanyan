@@ -5,6 +5,7 @@ work/core.cjs
 work/ai_index.html
 *.zip
 *.png
+!outputs/match.png
 *.pyc
 __pycache__/
 .env*

@@ -67,6 +67,8 @@ function parseDecision(hash){
  return importSteps(...data,'换边复盘 · 第 '+(data[4].length+1)+' 手');
 }
 function openRoute(){
+ if(location.hash==='#play'){enterMatch();return true}
+ if(matchLive&&location.hash===''){leaveMatch();return true}
  if(location.hash.startsWith('#decision/')){
   try{
    const p=parseDecision(location.hash);

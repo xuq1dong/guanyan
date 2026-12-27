@@ -146,6 +146,6 @@ function arrange(cards,L,style='short',budget=70000){
  result.moves.sort((x,y)=>Number(!!y.b)-Number(!!x.b)||y.c.length-x.c.length||power(x.r,L)-power(y.r,L));
  return {moves:result.moves,limited,nodes};
 }
-return {code,face,rank,name,kind,str,pass,power,beats,key,group,gen,identify,normalize,shortlist,root,order,random,deal,advance,score,simulation,exact,run,deck,minus,arrange,sorted};
+return {code,face,rank,name,kind,str,pass,power,beats,key,group,gen,identify,normalize,shortlist,root,order,random,deal,advance,score,policy,simulation,exact,run,deck,minus,arrange,sorted};
 }
 if(typeof module!=='undefined')module.exports=makeEngine();

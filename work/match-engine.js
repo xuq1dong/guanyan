@@ -1,0 +1,60 @@
+// A match is one deal. Keep the deck and the observer-specific AI request separate.
+const Match=(()=>{
+ const ok=(v)=>{if(!v)throw Error('实战存档或出牌有误')};
+ const int=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
+ function create({seed,L=0,bank=0,first=0}){
+  ok(int(seed,4294967295)&&int(L,12)&&int(bank,1)&&int(first,3));
+  const {h}=E.deal({h:[[],[],[],[]],n:[27,27,27,27],pool:E.deck},E.random(seed));
+  return {seed,L,bank,first,board:{h,turn:first,owner:3,top:null,out:[]},log:[],events:[],trick:1,wind:false};
+ }
+ function step(g,entry,source='model'){
+  const b=g.board,p=b.turn;
+  ok(p>=0&&g.log.length<432);
+  const m=recordedMove(entry,g.L,p,b.top);
+  const next=E.advance(b,m);
+  const ended=next.turn<0;
+  const closed=!ended&&!next.top;
+  const wind=closed&&next.turn!==next.owner;
+  const event={p,m,source:p?source:'me',trick:g.trick,lead:!b.top,wind:g.wind,place:b.h[p].length===m.c.length?next.out.length:0};
+  g.log.push([p,...rankKey(m,g.L)]);g.events.push(event);
+  g.board=next;g.trick+=Number(closed);g.wind=wind;
+  return event;
+ }
+ function snapshot(g){
+  return {v:1,seed:g.seed,L:g.L,bank:g.bank,first:g.first,log:g.log,rule:g.events.flatMap((e,i)=>e.source==='rule'?[i]:[])};
+ }
+ function resume(data){
+  ok(data?.v===1&&Array.isArray(data.log)&&data.log.length<=432&&Array.isArray(data.rule)&&data.rule.length<=data.log.length);
+  const g=create(data),rule=new Set(data.rule);
+  for(const [i,row] of data.log.entries()){
+   ok(Array.isArray(row));step(g,row,rule.has(i)?'rule':'model');
+  }
+  return g;
+ }
+ // Only the current actor's cards and publicly observable actions cross this boundary.
+ // The AI's sampling seed is independent of the actual shuffle.
+ function request(g,seed){
+  const b=g.board,me=b.turn;ok(me>=0&&int(seed,2147483647));
+  const rel=i=>(i+4-me)%4;
+  const dead=g.log.flatMap(x=>x[3]);
+  return {L:g.L,bank:(g.bank+me)%2,h:[b.h[me].slice(),[],[],[]],n:[0,1,2,3].map(i=>b.h[(i+me)%4].length),
+   owner:b.top?rel(b.owner):3,top:b.top?rankKey(b.top,g.L):null,out:b.out.map(rel),dead:b.top?E.minus(dead,b.top.c):dead,
+   seed,replay:g.log.length?{seat:me,bank:g.bank,moves:g.log.slice()}:undefined};
+ }
+ function rule(g){
+  const b=g.board;
+  // Policy uses the actor's hand and other players' remaining counts only.
+  const h=b.h.map((cs,p)=>p===b.turn?cs:Array(cs.length).fill(-1));
+  const m=E.policy({...b,h},g.L,new Map(),E.random(2779+g.log.length));
+  return [b.turn,...rankKey(m,g.L)];
+ }
+ function outcome(g){
+  const b=g.board;if(b.turn!==-1)return null;
+  const score=E.score(b.out);ok(score!==0);
+  const order=b.out.slice(),rest=[0,1,2,3].filter(i=>!order.includes(i));
+  // Once a team has the top two places the other two seats are not ranked.
+  if(rest.length===1)order.push(rest[0]);
+  return {score,order,unranked:rest.length===2?rest:[]};
+ }
+ return {create,step,snapshot,resume,request,rule,outcome};
+})();

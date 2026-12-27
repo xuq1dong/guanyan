@@ -53,6 +53,9 @@ function pin(m){
  solve();
 }
 function click(a,k,n,b){
+ if(a==='match')return matchClick(k,b);
+ if(a==='mode'&&k==='play')return enterMatch();
+ if(a==='mode'&&matchLive)leaveMatch();
  if(a==='tally')return tallyCommand(k,b);
  if(['zone','add','remove','clearseat','clearall','fill','apply'].includes(a))return editEvent(a,n);
  switch(a){
@@ -157,6 +160,7 @@ function click(a,k,n,b){
 document.addEventListener('click',event=>{
  const b=event.target.closest('button[data-a]');
  if(!b||b.disabled)return;
+ if(b.dataset.a==='match:card'&&event.detail>0)return;
  const [a,k]=b.dataset.a.split(':');
  try{click(a,k,Number(k),b)}catch(e){toast(e.message)}
 });
