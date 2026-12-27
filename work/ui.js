@@ -60,7 +60,7 @@ const cases=[
 cases[4].out=[2];
 let pos=clone(cases[0]),mode='solver',amount=500,sort='ev',result=null,active='',worker=null,pending='',failed='',selected=[],pins=[],seed=1928;
 let trial=null,grading=null,arr=null,style='short',seenCount=0,edit=null,zone=0,restore=null,baseline='';
-let timer;
+let timer,deepMode=false;
 function toast(t){clearTimeout(timer);$('toast').textContent=t;$('toast').className='show';timer=setTimeout(()=>$('toast').className='',2900)}
 function load(k,def){try{return JSON.parse(localStorage.getItem('gy1.'+k))??def}catch{return def}}
 function keep(k,x){try{localStorage.setItem('gy1.'+k,JSON.stringify(x));return true}catch{toast('浏览器无法保存，请导出牌局文件');return false}}
@@ -95,14 +95,14 @@ onmessage=({data})=>{
  }catch(e){postMessage({error:e.message})}
 }`;
 const url=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
-function stop(){if(requestCtl){const c=requestCtl;requestCtl=null;c.abort()}if(worker)worker.terminate();worker=null;pending=''}
+function stop(){stopRecheck();if(requestCtl){const c=requestCtl;requestCtl=null;c.abort()}if(worker)worker.terminate();worker=null;pending=''}
 function clear(){stop();comparison=null;revealed=null;liveStudy=null;aiNote='';marked=false;result=arr=trial=grading=null;selected=[];pins=[];active=failed='';sort='ev'}
 function stored(title=pos.title){
  return {...clean({...pos,title}),analysis:{amount,seed,style,engine:engineMode,pins:pins.filter(m=>m.c.length).map(m=>({c:m.c,id:E.key(m)}))}};
 }
-function setPos(p,which=mode,within=false){
+function setPos(p,which=mode,within=false,openDepth=false){
  const v=clean(p);
- clear();mode=which;pos=v;inRound=within;engineMode='auto';seed=drills[v.drill]?.seed??1928;
+ clear();deepMode=false;mode=which;pos=v;inRound=within;engineMode='auto';seed=drills[v.drill]?.seed??1928;
  if(p.analysis&&which!=='train'){
   const data=p.analysis;
   if(['sim','rl'].includes(data.engine)&&modelType()!=='unavailable')engineMode=data.engine;
@@ -123,7 +123,8 @@ function setPos(p,which=mode,within=false){
  }
  if(mode==='train')question();
  render();
- if(mode!=='train')solve();
+ if(openDepth&&canDeep())depthMenu();
+ else if(mode!=='train')solve();
 }
 function question(){
  const v=E.normalize(pos);
@@ -181,7 +182,7 @@ function solve(fallback=false){
    }
   };
   w.onerror=()=>fail('浏览器未能启动本地计算，请用新版 Chrome 或 Edge 打开。');
-  w.postMessage({job:pending,p:pos,amount,pins,style,seed});
+  w.postMessage({job:pending,p:pos,amount,pins,style,seed,wide:deepMode&&canDeep()});
  }catch(ex){fail(ex.message)}
 }
 function nav(){
@@ -189,6 +190,7 @@ function nav(){
  $('tools').innerHTML=btn('library','我的牌谱','book','')+'<i></i>'+btn('help','使用说明','help','');
  const a=mode==='arrange',t=mode==='train';
  $('title').innerHTML=`<div class="row"><h1>${esc(t?'决策训练':a?'起手理牌':pos.title)}</h1>${a?btn('random','换一手','dice','btn mini subtle'):t?btn('mistakes','错题本 '+load('mistakes',[]).length,'book','btn mini subtle'):btn('examples','示例牌局 '+ic('chevron'),'','btn mini subtle')}</div><div class="actions">${t?btn('random',inRound&&roundAt===9&&round?.done.length===10?'本组小结':'下一题','skip'):btn('new','新建牌局','plus','ghost')}${btn('save','保存牌局','book')}</div>`;
+ if(t)$('title').querySelector('.row').insertAdjacentHTML('beforeend',btn('journal','训练档案','chart','btn mini subtle journal-link'));
  $('foot').innerHTML=ic('safe')+`<span>所有计算均在本机完成 · ${a?'按牌型组合估算手数，不考虑对手跟牌。':'明牌残局优先精算 · 暗牌建议与模拟结果仅供训练，不代表 GTO 均衡。'}</span>`;
 }
 function drawSeat(p){
@@ -212,6 +214,7 @@ function buildLeft(){
  ${engineControl(v)}${usingAI(v)&&!aiNote?btn('help',pos.bank?'对方打级':'我方打级','info','mode'):''}
  ${ex||usingAI(v)&&!aiNote?'':select('amount',[[100,'100 次 / 方案'],[500,'500 次 / 方案'],[2000,'2,000 次 / 方案'],[5000,'5,000 次 / 方案']],amount,'每个方案的模拟次数')}
  ${pending?btn('cancel','停止计算','stop','btn grow'):btn('analyze',result?'重新求解':'开始求解','play','primary')}</div>`}`;
+ if(canDeep(v))$('left').insertAdjacentHTML('beforeend',depthButton());
  drawHand();
 }
 function drawHand(){

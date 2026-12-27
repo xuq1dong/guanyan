@@ -74,6 +74,7 @@ function editEvent(a,n){
 }
 function examples(){
  modal('示例牌局',`<div class="list">
+ ${btn('depthDemo',`<div><h3>起手深度分析</h3><div class="muted small">第 007 副　·　我领出　·　27 张手牌</div></div><div class="inline good">扩大候选 ${ic('arrow')}</div>`,'','item')}
  ${[[23,'打 8，三带对还是单出？'],[3,'保留对 A 还是先出？']].map(([i,t])=>btn('demoAI:'+i,`<div><h3>${t}</h3><div class="muted small">完整公开牌谱　·　第 ${dnum(i)} 题　·　${drills[i].n[0]} 张手牌</div></div><div class="inline good">guandan-rl ${ic('arrow')}</div>`,'','item')).join('')}
  ${cases.map((p,i)=>btn('case:'+i,`<div><h3>${p.title}</h3><div class="muted small">打 ${E.face(p.L)}　·　${p.h[0].length} 张手牌　·　${p.table.length?seat[p.owner]+'出'+E.name(E.normalize(p).top):'我领出'}</div></div><div class="inline good">${E.normalize(p).known?'明牌精算':'掼研模拟'} ${ic('arrow')}</div>`,'','item')).join('')}</div>`)
 }

@@ -13,6 +13,9 @@ function compareStart(){
  if(!comparison||result?.method!=='sim'||revealed)return;
  const ids=result.rows.map(x=>E.key(x.m));
  if(ids.includes(comparison.selected))active=comparison.selected;
+ if(comparison.guide?.every(k=>ids.includes(k))){
+  [active,baseline]=comparison.guide;return;
+ }
  if(active!==comparison.first&&ids.includes(comparison.first))baseline=comparison.first;
  else if(comparison.selected!==comparison.first&&ids.includes(comparison.selected))baseline=comparison.selected;
 }

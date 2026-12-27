@@ -21,6 +21,7 @@ checks=[json.loads(line) for line in (D/'opening-check.jsonl').read_text(encodin
 assert sorted(q['i'] for q in checks)==list(range(72))
 for x in checks:b[x['i']]['check']=x
 stats['wide']=json.loads((D/'wide-audit.json').read_text(encoding='utf8'))
+stats['independent']=json.loads((D/'independent-results.json').read_text(encoding='utf8'))
 wide=sorted([json.loads(l) for i in range(2) for l in (D/f'wide{i}.jsonl').read_text().splitlines()],key=lambda r:r['i'])
 assert len(wide)==len(b)==72
 for x,q in zip(wide,b):

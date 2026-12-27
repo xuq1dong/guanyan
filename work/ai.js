@@ -129,7 +129,7 @@ function engineChange(which,compare=false){
   comparison={first:E.key(result.rows[0].m),selected:E.key(choice().m)};
   pins=all;
  }else comparison=null;
- engineMode=which;aiNote='';sort='ev';baseline='';
+ deepMode=false;engineMode=which;aiNote='';sort='ev';baseline='';
  if(mode==='train'&&!grading){stop();question();render();return}
  solve();
 }

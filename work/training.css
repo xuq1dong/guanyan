@@ -1,0 +1,75 @@
+.journal-link,.depthbox .btn,.reason-link .link{color:var(--primary)}
+.jsummary,.deepoptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.jsummary>div{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#141e26}
+.jsummary small,.jtarget .hint,.guide-evidence small,.depthbox small,.jinfo{color:#a7bac8;font-size:12px}
+.jsummary b{display:block;color:#edf6fb;font-size:22px;margin-top:8px;font-weight:600}
+.jtarget,.guide-evidence{padding:16px;margin-top:14px;border:1px solid #29564e;border-radius:12px;background:linear-gradient(112deg,#12312f,#122127)}
+.jtarget strong,.guide-evidence b,.depthnote b{font-size:15px;color:var(--mint)}
+.jtarget .primary.mini{min-height:32px;font-size:13px;padding:0 12px}
+.jtarget .hint,.guide-evidence p{margin:8px 0 0;line-height:1.75;color:#c5d5df}
+.jcaption{margin:19px 0 8px;color:#c7d7e3;font-size:13px}
+.jcaption span{font-size:12px;color:#9eb0be;margin-right:24px}
+.jrow,.jrecent{display:grid;align-items:center;width:100%;text-align:left;gap:14px;border-top:1px solid var(--line);padding:11px 6px;font-size:13px;color:#e3edf2}
+.jrow{grid-template-columns:minmax(104px,1fr) minmax(0,1.35fr) minmax(70px,.65fr) 16px}
+.jrow:hover,.jrecent:hover{background:#1b2b35}
+.jrow .num,.jrecent span{color:#c6d6de;text-align:right;font-size:12px}
+.jrow .ico,.jrecent .ico{width:15px;color:var(--primary)}
+.jrow small{color:var(--mint);margin-left:7px;font-size:11px}
+.jtrack{height:6px;border-radius:4px;background:#2c3b46;overflow:hidden}
+.jtrack i{display:block;height:100%;background:#dfad70;border-radius:4px}
+.jrecent{grid-template-columns:1fr 1fr 16px}
+.journal .hint,.guide .hint,.jinfo{font-size:12px;line-height:1.7;margin-bottom:0}
+.jinfo summary{cursor:pointer;color:var(--primary);margin-top:16px}
+.reason-link,.depthbox{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px;font-size:13px;border-top:1px solid var(--line);color:#bfced9;background:#15222a}
+.reason-link .link,.depthbox .inline{flex-shrink:0}
+.depthbox{flex-wrap:wrap}
+.depthbox strong{font-size:14px;color:#e4f2f6}
+.depthbox small{display:block;margin-top:5px}
+.depthnote{margin:0 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.depthnote p{margin:5px 0;font-size:13px;color:#bdcdd5;line-height:1.6}
+.deep-check{display:flex;align-items:center;gap:7px 16px;flex-wrap:wrap;font-size:12px}
+.deep-check .link{color:var(--primary)}
+.deep-check .fresh-result{border-left:2px solid var(--primary);padding-left:9px}
+.deep-numbers{color:#b4c5d2;font-size:16px}
+.deep-numbers b{font-size:25px;color:var(--primary)}
+.deepoptions{margin-block:18px}
+.guide-lead{font-size:14px;color:#d4e5ee;line-height:1.7;margin:0 0 15px}
+.guide-select,.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.guide-select select{width:100%;min-width:0;text-overflow:ellipsis}
+.guide-grid{margin-top:9px}
+.guide-grid section{padding:12px 14px;border-radius:12px;background:#141e26;border:1px solid #314550;min-width:0;overflow-wrap:anywhere}
+.guide-grid b,.guide-grid p,.guide-evidence p,.guide-cards{font-size:13px;line-height:1.65}
+.guide-grid p{margin:6px 0;color:#bdcfd9}
+.guide-grid p.guide-risk{border-top:1px solid #3a454b;margin-top:8px;padding-top:8px;color:#edc590}
+.guide-cards{color:#e4eff4;font-weight:550;margin-bottom:9px;min-height:22px;display:flex;flex-wrap:wrap;gap:3px}
+.guide-rest{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
+.guide-rest span{font-size:12px;border-radius:4px;padding:4px 6px;background:#23333e;color:#d2e0e9}
+.guide-evidence small{display:block;line-height:1.6;margin-top:7px}
+@media(max-width:620px){
+#title:has(.journal-link){flex-wrap:wrap}
+#title .row:has(.journal-link){flex-wrap:wrap;gap:5px}
+#title .row:has(.journal-link) .btn{padding-inline:7px}
+#title .row:has(.journal-link) .ico,.rounds .modalfoot .ico{display:none}
+.jsummary,.guide-grid,.guide-select,.deepoptions{gap:6px}
+.jsummary>div{padding:10px 6px}
+.jsummary small{font-size:11px}
+.jsummary b{font-size:16px}
+.jtarget,.guide-evidence{padding:11px}
+.jtarget strong{font-size:13px}
+.jtarget .primary.mini{flex-shrink:0;padding:0 9px}
+.jrow,.jrecent{gap:6px;font-size:12px;padding:11px 0}
+.jrow{grid-template-columns:92px 1fr minmax(60px,.7fr) 15px}
+.jrow small{margin-left:4px;font-size:10px}
+.jrecent span,.jrow .num{font-size:11px}
+.jrecent{grid-template-columns:1fr 1.15fr 15px}
+.journal .modalfoot .ico,.reason-link .ico{display:none}
+.guide-grid section{padding:9px}
+.guide-grid p,.guide-grid b,.guide-evidence p,.guide-lead,.guide-select select{font-size:12px}
+.guide-select select{padding-inline:8px 23px}
+.depthbox,.reason-link{padding:12px;font-size:12px}
+.reason-link .link{font-size:12px}
+.deepoptions{grid-template-columns:1fr}
+.deepoptions .roundtopic{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.deepoptions .roundtopic small{margin:0}
+.rounds .modalfoot .link,.rounds .modalfoot .primary{font-size:12px;padding-inline:5px}
+}

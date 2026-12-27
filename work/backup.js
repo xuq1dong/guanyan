@@ -1,6 +1,7 @@
 function downloadBackup(){
  const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  const data={title:'掼研训练备份-'+date,format:'guanyan-backup-2',date:now.toISOString(),library:load('library',[]),mistakes:load('mistakes',[]),progress:storedProgress(),run:readRun(),draft:load('tally2',null)};
+ data.journal=getJournal();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=data.title+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -42,12 +43,14 @@ function mergedBackup(data){
  if(data.run!=null&&!validRun(data.run))throw Error('十题小练的记录无效');
  const run=readRun()?null:data.run;
  const draft=load('tally2',null)||data.draft==null?null:tallyDraft(data.draft);
- return {library,mistakes,book,run,draft,summary:'新增 '+added+' 份牌谱、'+redo+' 道错题、'+restored+' 条进度'+(run?'和一组十题小练':'')+(draft?'，恢复一份点牌草稿':'')+(skipped?'，错题本满，跳过 '+skipped+' 条':'')};
+ const journal=mergeJournal(data);
+ return {library,mistakes,book,run,draft,journal,summary:'新增 '+added+' 份牌谱、'+redo+' 道错题、'+restored+' 条进度'+(run?'和一组十题小练':'')+(draft?'，恢复一份点牌草稿':'')+(journal.n?'，新增 '+journal.n+' 条训练记录':'')+(skipped?'，错题本满，跳过 '+skipped+' 条':'')};
 }
 let pendingBackup=null;
 function previewBackup(data){
  const v=mergedBackup(data);pendingBackup=data;
- modal('合并训练备份',`<p class="hint">${v.summary}。重复牌谱自动跳过，保留当前浏览器已有的练习进度。合并不会删除现有记录。</p>`,btn('close','取消','','btn')+btn('restoreBackup','合并到本机','','primary'));
+ const cap=v.journal.omitted?`<p class="hint"><b>训练档案最多保留 ${journalCap.toLocaleString()} 次。合并后最早的 ${v.journal.omitted} 条作答不会保留，可能包括本机记录。</b>可先取消并导出本机备份。</p>`:'';
+ modal('合并训练备份',`<p class="hint">${v.summary}。重复牌谱自动跳过，保留当前浏览器已有的题库进度。</p>${cap}`,btn('close','取消','','btn')+btn('restoreBackup','合并到本机','','primary'));
 }
 function restoreBackup(){
  if(!pendingBackup)return;
@@ -56,6 +59,7 @@ function restoreBackup(){
  try{
   const writes=[['library',v.library],['mistakes',v.mistakes],['drillProgress2',v.book]];
   if(v.run)writes.push(['run2',v.run]);
+  writes.push(['journal3',v.journal.items]);
   if(v.draft)writes.push(['tally2',v.draft]);
   for(const [k,val] of writes){
    const key='gy1.'+k;

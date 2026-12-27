@@ -1,6 +1,7 @@
 let menuGroup='all',sessionIds=null;
 const storedProgress=()=>load('drillProgress2',{});
 function markDrill(best,picked,method,needsReview){
+ logAttempt(best,picked,method,needsReview);
  markRound(best,picked,method,needsReview);
  if(mode!=='train'||pos.drill==null||pos.ply!=null||revealed)return;
  const book=storedProgress(),i=pos.drill;

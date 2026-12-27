@@ -87,7 +87,7 @@ function showRound(){
  const matches=round.done.filter(x=>x.same).length;
  modal('本组小结 · '+topicLabel(round.key),`<div class="practice-head"><div class="between"><b>已练 ${n} / 10</b><span>与首选一致 ${matches} 题　·　待复盘 ${r} 题</span></div><div class="practice-meter"><i style="width:${n*10}%"></i></div><p class="hint">按每题第一次提交时的引擎记录。与首选不同也可能同样好。点一行重新练习。</p></div>
  <div class="attempts">${body||'<p class="hint">答完第一手后，这里会显示出法和首选。</p>'}</div>`,
- btn('roundMenu','选练习主题','target','link')+(n<10?btn('resumeRound','继续练习','play','primary'):btn('newRound:'+round.key,'再练十题','repeat','primary')),'bigger rounds');
+ btn('roundMenu','选练习主题','target','link')+(n<10?btn('resumeRound','继续练习','play','primary'):btn('journal','训练档案','chart','link')+btn((round.focused?'focus:':'newRound:')+round.key,'再练十题','repeat','primary')),'bigger rounds');
 }
 function repeatRound(i){
  if(!round||!round.done[i])return;

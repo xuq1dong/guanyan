@@ -97,6 +97,11 @@ footer{padding:24px 2px 38px}
 <div class="scroll"><table><thead><tr><th>核对方法</th><th>每手补牌</th><th>扩大候选后平均变化</th><th>配对 95% 区间</th></tr></thead><tbody id="wideRows"></tbody></table></div>
 <p id="wideNote"></p>
 <p class="small">逐组保留一个代表出法，未遍历相同牌型的所有花色和配牌。只用掼研的后续出牌策略打分，原首选和新首选共用相同的验证分牌。这里不衡量换边对战胜率，也没有重新训练模型。</p>
+<h3>只改第一手，换两种策略打到结束</h3>
+<p id="freshSetup"></p>
+<div class="scroll"><table><thead><tr><th>四家续打策略</th><th>扩展方头游</th><th>改善 / 持平 / 下降</th><th>每局净升级差</th><th>配对 95% 区间</th></tr></thead><tbody id="freshPairs"></tbody></table></div>
+<p>规则续打时扩大候选有收益，网络续打的区间跨过零，尚不能确定有提升。两组用的是同一批牌。掼研保留原默认设置，起手深度分析可以手动开启。</p>
+<p class="small">一副牌打两局，双方轮流控制首出座位。扩展方的净升级取两局平均，正值表示改善。以整副为单位重抽 20,000 次。每种续打策略只用 64 个独立样本。结果适用于本次首手选择和后续策略，不代表真人胜率。对局明细收录在源码包的 independent0–2.jsonl。</p>
 <details><summary>只比较 12 个候选，会漏掉哪些出法？</summary>
 <p id="coverage"></p><p id="ablation"></p>
 <p>起手对照沿用同一批随机分牌，保留原来 12 个候选，把缺少的 guandan-rl 首选作为第 13 个候选。这里比较原模拟器如何评价这手牌，没有重跑之后的整副对战。结果不能单独解释双方的头游差距。</p>
@@ -165,6 +170,9 @@ $('methods').innerHTML+=`<li>另对完整发牌组逐手抽取新的暗牌，在
 const face=i=>['2','3','4','5','6','7','8','9','10','J','Q','K','A'][i];
 const cc=S.candidates.all,o=S.opening;
 const w=S.wide;
+const freshStudy=S.independent;
+$('freshSetup').textContent=`另发 ${freshStudy.n} 副新牌。常规和扩展候选共用 500 次分牌，按模拟净收益选第一手，有 ${freshStudy.changed} 副改变首选。首手以后，四家统一使用 guandan-rl 的无搜索网络或内置规则策略。两组共 ${freshStudy.checks} 局，已逐步核对 ${freshStudy.steps.toLocaleString()} 次行动。`;
+$('freshPairs').innerHTML=[['无搜索网络',freshStudy.net],['内置规则',freshStudy.rule]].map(([label,t])=>`<tr><td>${label}</td><td>${t.win} / ${2*freshStudy.n}</td><td>${t.pairs.join(' / ')}</td><td>${sg(t.score[0],3)} 级</td><td>${sg(t.score[1],3)} 至 ${sg(t.score[2],3)}</td></tr>`).join('');
 $('wideRows').innerHTML=[['选首选时的分牌',500,w.train],['换新分牌复核',1000,w.validation]].map(([label,num,s])=>`<tr><td>${label}</td><td>${num} 次</td><td class="rl">${sg(s[0],3)} 级</td><td>${sg(s[1],3)} 至 ${sg(s[2],3)}</td></tr>`).join('');
 $('wideNote').textContent=`72 副起手从 12 个候选扩大到每副 ${w.groups_range[0]} 至 ${w.groups_range[1]} 组，${w.changed} 副换了首选。在新分牌中，扩大后的选法有 ${w.counts[0]} 副平均收益更高、${w.counts[1]} 副持平、${w.counts[2]} 副更低。展开下面的 500 次完整发牌组可逐副核对。`;
 $('coverage').textContent=`在完整发牌组，RL 有 ${cc.n.toLocaleString()} 次可选动作超过一种。掼研默认候选中有 ${cc.exact.toLocaleString()} 次包含完全相同的出法，另有 ${cc.variant} 次保留了同组的其他用牌方式。还有 ${cc.excluded} 次整组都被筛掉，其中 ${S.candidates.lead.excluded} 次发生在领出。`;

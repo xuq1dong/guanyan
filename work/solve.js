@@ -56,8 +56,19 @@ function exact(s,report=()=>{},budget=380000){
  }
  return {method:'exact',nodes,hands:s.h,rows,amount:1,groups:moves.length};
 }
-function simulation(s,pins,N,seed=1928,report=()=>{},fallback=false){
+function simulation(s,pins,N,seed=1928,report=()=>{},fallback=false,wide=false){
+ const expanded=!!wide&&s.total===108&&!s.top&&!s.known;
+ let regular=0;
+ if(expanded){
+  const first=shortlist(s,pins).moves;
+  regular=first.length;
+  // Keep the entire default list (including manual selections) as a prefix.
+  pins=first.concat(shortlist(s,[],Infinity).moves);
+ }
  const {moves,groups,truncated}=shortlist(s,pins);
+ return {method:'sim',...playSamples(s,moves,N,seed,report),amount:N,seed,groups,truncated,fallback,expanded,regular};
+}
+function playSamples(s,moves,N,seed,report=()=>{}){
  const rng=random(seed),rows=moves.map(m=>({m,ys:[],trace:[]}));
  let hands;
  const cache=new Map();
@@ -80,15 +91,23 @@ function simulation(s,pins,N,seed=1928,report=()=>{},fallback=false){
   }
   if(i===0||(i+1)%Math.max(1,Math.floor(N/40))===0)report(i+1,N);
  }
- return {method:'sim',rows,amount:N,hands,seed,groups,truncated,fallback};
+ return {rows,hands};
 }
-function run({p,pins=[],amount=300,seed,method='auto'},report=()=>{}){
+function run({p,pins=[],amount=300,seed,method='auto',wide=false,recheck=false},report=()=>{}){
  const s=normalize(p);
+ if(recheck){
+  if(s.total!==108||s.known||pins.length!==2||key(pins[0])===key(pins[1]))throw Error('复核需要两个不同的起手方案');
+  for(const m of pins){
+   minus(s.h[0],m.c);
+   if(!identify(m.c,s.L).some(x=>key(x)===key(m)))throw Error('复核出法无效');
+  }
+  return playSamples(s,pins,1000,seed,(a,b)=>report(a,b,'sim'));
+ }
  let fallback=false;
  if(s.known&&s.total<=18&&method!=='sim'){
   try{return exact(s,(a,b)=>report(a,b,'exact'))}catch(err){if(err.message!=='SEARCH_LIMIT')throw err;fallback=true}
  }
- return simulation(s,pins,amount,seed,(a,b)=>report(a,b,'sim'),fallback);
+ return simulation(s,pins,amount,seed,(a,b)=>report(a,b,'sim'),fallback,wide);
 }
 // Partition a hand with a bounded memoized search over feasible disjoint melds.
 function arrange(cards,L,style='short',budget=70000){

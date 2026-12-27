@@ -24,6 +24,7 @@ function help(){
  <p>「桌面牌」录入本圈最后一次有效出牌和出牌者。其后的玩家视作已过牌。若你领出，请清空桌面。记得的其他已出牌放入「已出牌」，每张只录一次。♥ 级牌标星，可替代非王的牌参与组合，单出算级牌。多种解释可切换声明。</p>
  <p>有完整记录时，可从「我的牌谱 → 录入牌谱」填入自己的当前手牌和从首出到当前的公开动作。牌谱只填已经打出的牌和过牌。未出完的三家暗牌不需要录入。点击牌桌上的「公开牌谱」可以重练先前的某一步。</p>
  <h3>2　比较你想打的方案</h3>
+ <p>选「示例牌局 → 起手深度分析」，可比较每个出牌分组的代表。若扩大后换了首选，点「换新分牌复核」，再用 1,000 次新分牌核对两手的差距。点「拆牌与牌权」比较余牌、谁能领出和两手的收益依据。</p>
  <p>点选手牌后按「加入对比」。切换到「掼研模拟」后，表格可按净收益、我方头游率、我方双上率排序。每行可点开看分布和复盘。暗牌会筛选代表性出法，手动指定最多 6 种。</p>
  <h3>3　区分模型、精算和模拟</h3>
  <p><b>guandan-rl</b>　完整公开牌谱和 27 张起手默认使用本机模型。模型搜索可能改变网络首选。只有手录局面时，默认采用掼研模拟，可以切换到 guandan-rl 查看单次网络估值。缺少历史的局面不会送入模型自带的暗牌搜索。选择「对照模拟」可比较首选与当前行。编辑时请选打级方，默认我方。</p>
@@ -31,6 +32,7 @@ function help(){
  <p><b>明牌精算</b>　当四家手牌全部录入且共剩不超过 18 张时，采用双方最优应对搜索。如果访问超过 38 万个节点，自动切到模拟并标明。得分只看这一副的净升级，不含过 A、进贡或后续牌局。</p>
  <p><b>暗牌／明牌模拟</b>　暗牌从余池均匀随机分配，不根据历史过牌反推牌力。后续动作通过手牌长度、拆牌代价、炸弹、对家牌权、对手余牌等规则评分。模拟使用掼研原有规则。比较时请关注误差和样本走法。</p>
  <h3>4　理牌与训练</h3>
+ <p>打开「决策训练 → 训练档案」，查看不同时段各场景的待复盘比例，选十副不同的牌练习。AI 分歧不一定代表失误。备份包含档案记录。</p>
  <p>起手理牌会搜索 27 张牌的组合。手数优先减少组合数，保炸优先给每个炸弹折算 1.3 手的额外奖励。决策训练可沿用当前牌局，也可从「同牌训练」选取带公开历史的 200 道残局或随机生成新题。修改题目的牌局条件会移除原牌谱。首次答题按所选引擎记录，切换引擎对照不会重复判分。待复盘标记代表与 AI 首选不同或模拟差异超过误差，并不代表一定打错。错题与保存的牌谱存在当前浏览器。</p>
  <h3>5　用同一题复盘</h3>
  <p>选择「十题小练」，按手牌张数或场景从十副牌各抽一手。退出后可再打开「十题小练」续练。从「同牌训练」按场景或题号选指定残局。点击牌桌上的「牌谱」可选之前自己的某一步重练。下一手沿原牌谱前进。回到每题的指定残局后，作答可选择「分牌对照」，比较均匀分牌和模型推测。点「揭牌精算」查看这副实际分牌中各打法的后果。牌谱回练不会覆盖指定残局的练习进度。</p>
@@ -54,6 +56,26 @@ function click(a,k,n,b){
  if(a==='tally')return tallyCommand(k,b);
  if(['zone','add','remove','clearseat','clearall','fill','apply'].includes(a))return editEvent(a,n);
  switch(a){
+ case 'guide':guideOpen();break;
+ case 'guideSim':guideCompare(false);break;
+ case 'guideTrace':guideCompare(true);break;
+ case 'depth':depthMenu();break;
+ case 'depthDemo':closeModal();setPos(replayState(6,0),'solver',false,true);break;
+ case 'arrangeDepth':setPos(pos,'solver',false,true);break;
+ case 'recheck':recheckOpening();break;
+ case 'endRecheck':stopRecheck();drawRight();break;
+ case 'deepRun':
+  if(!canDeep()||pending||![100,500,2000].includes(n))break;
+  closeModal();deepMode=true;engineMode='sim';comparison=null;amount=n;sort='ev';solve();break;
+ case 'depthOff':deepMode=false;comparison=null;sort='ev';solve();break;
+ case 'standardRef':{
+  const rows=ranking(),byValue=(a,b)=>b.ev-a.ev||b.win-a.win;
+  const first=result.rows.slice().sort(byValue)[0],old=result.rows.slice(0,result.regular).sort(byValue)[0];
+  guideOpen(rows.indexOf(first),rows.indexOf(old));break;
+ }
+ case 'journal':openJournal(k===undefined?journalPeriod:n);break;
+ case 'journalRedo':closeModal();setPos(roundItem(n),'train');break;
+ case 'focus':case 'replaceFocus':focusedRound(k,a==='replaceFocus');break;
  case 'roundMenu':roundMenu();break;
  case 'newRound':newRound(k);break;
  case 'resumeRound':if(round&&round.done.length<10)roundStart(round.done.length);break;
@@ -143,6 +165,8 @@ document.addEventListener('change',async e=>{
  try{
   if(el.closest('.record-form')){checkRecord();return}
   switch(el.id){
+   case 'guideFirst':guideOpen(Number(v),Number($('guideSecond').value));break;
+   case 'guideSecond':guideOpen(Number($('guideFirst').value),Number(v));break;
    case 'studyA':case 'studyB':studyDialog('move',Number($('studyA').value),Number($('studyB').value));break;
    case 'engine':engineChange(v);break;
    case 'editBank':edit.bank=+v;break;

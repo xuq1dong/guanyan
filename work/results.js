@@ -67,7 +67,7 @@ function results(){
 function handGroups(){
  return `<div class="resulthead"><div class="inline">${ic('layers')}<h2>理牌方案</h2></div><b class="good">${arr.moves.length} 手 · ${arr.moves.filter(m=>m.b).length} 炸</b></div>
  <div class="groups">${arr.moves.map((m,i)=>btn('group:'+i,`<span class="label">${E.name(m)}</span><span class="cardline">${cards(m.c)}</span>${ic('arrowup')}`,'','group','title="指定这手为首出并比较"')).join('')}</div>
- <div class="detail"><p class="hint">${arr.limited?'搜索达到预算，展示当前找到的方案。':style==='power'?'保炸模式会给每组炸弹额外权重，允许增加手数。':'优先减少手数，同等手数优先保留炸弹。'} 点击任意一组，比较以这组牌首出的收益。</p>${btn('use','比较首出','solve','primary wide')}</div>`;
+ <div class="detail"><p class="hint">${arr.limited?'搜索达到预算，展示当前找到的方案。':style==='power'?'保炸模式会给每组炸弹额外权重，允许增加手数。':'优先减少手数，同等手数优先保留炸弹。'} 点击任意一组，比较以这组牌首出的收益。</p>${btn('use','比较首出','solve','primary wide')}${E.normalize(pos).total===108&&!E.normalize(pos).known?btn('arrangeDepth','起手深度分析','layers','btn wide'):''}</div>`;
 }
 function record(best,picked){
  const list=load('mistakes',[]),i=list.findIndex(x=>JSON.stringify(x)===JSON.stringify(pos));
@@ -90,5 +90,14 @@ function drawRight(){
  const comparisonText=compareEngines();if(comparisonText)$('right').insertAdjacentHTML('afterbegin',comparisonText);
  const engineHint=simAdvice();if(engineHint)$('right').insertAdjacentHTML('afterbegin',engineHint);
  const bar=roundBar()+reviewBar();if(bar)$('right').insertAdjacentHTML('afterbegin',bar);
+ if(result?.rows?.length>1&&!pending){
+  const spot=$('right').querySelector('.meta');
+  if(spot)spot.insertAdjacentHTML('afterend',`<div class="reason-link"><span>${choice().m.c.length?'比较拆牌代价和下一轮领出':'让过后谁能拿到牌权？'}</span>${btn('guide','拆牌与牌权','arrowup','link small')}</div>`);
+ }
+ if(result?.expanded)$('right').querySelector('.banner')?.insertAdjacentHTML('afterend',depthResult());
+ if(deepMode&&pending==='solve'){
+  const count=E.shortlist(E.normalize(pos),[],Infinity).groups;
+  $('right').querySelector('h3').textContent='起手深度分析 · '+count+' 组';
+ }
 }
 function render(){nav();buildLeft();drawRight()}
