@@ -68,8 +68,9 @@ function simulation(s,pins,N,seed=1928,report=()=>{},fallback=false,wide=false){
  const {moves,groups,truncated}=shortlist(s,pins);
  return {method:'sim',...playSamples(s,moves,N,seed,report),amount:N,seed,groups,truncated,fallback,expanded,regular};
 }
-function playSamples(s,moves,N,seed,report=()=>{}){
+function playSamples(s,moves,N,seed,report=()=>{},trackTrick=false){
  const rng=random(seed),rows=moves.map(m=>({m,ys:[],trace:[]}));
+ if(trackTrick)for(const row of rows)row.control={us:0,partner:0,them:0,finish:0};
  let hands;
  const cache=new Map();
  for(let i=0;i<N;i++){
@@ -78,10 +79,17 @@ function playSamples(s,moves,N,seed,report=()=>{}){
   const z=Math.floor(rng()*0x100000000);
   for(const row of rows){
    const jitter=random(z);
-   let v=start,m=row.m;
+   let v=start,m=row.m,watch=trackTrick,enemyOut=false;
    for(let d=0;d<450;d++){
     if(i===0)row.trace.push({p:v.turn,m,fresh:!v.top});
+    if(watch&&v.turn%2===1&&m.c.length===v.h[v.turn].length)enemyOut=true;
     v=advance(v,m);
+    if(watch&&(!v.top||v.turn<0)){
+     watch=false;
+     if(v.turn>=0)row.control[v.turn%2?'them':'us']++;
+     if(v.turn===2)row.control.partner++;
+     if(enemyOut)row.control.finish++;
+    }
     if(v.turn===-1)break;
     m=policy(v,s.L,cache,jitter);
    }
@@ -146,6 +154,6 @@ function arrange(cards,L,style='short',budget=70000){
  result.moves.sort((x,y)=>Number(!!y.b)-Number(!!x.b)||y.c.length-x.c.length||power(x.r,L)-power(y.r,L));
  return {moves:result.moves,limited,nodes};
 }
-return {code,face,rank,name,kind,str,pass,power,beats,key,group,gen,identify,normalize,shortlist,root,order,random,deal,advance,score,policy,simulation,exact,run,deck,minus,arrange,sorted};
+return {code,face,rank,name,kind,str,pass,power,beats,key,group,gen,identify,normalize,shortlist,root,order,random,deal,advance,score,policy,playSamples,simulation,exact,run,deck,minus,arrange,sorted};
 }
 if(typeof module!=='undefined')module.exports=makeEngine();

@@ -6,6 +6,7 @@ work/ai_index.html
 *.zip
 *.png
 !outputs/match.png
+!outputs/review.png
 *.pyc
 __pycache__/
 .env*

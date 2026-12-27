@@ -2,7 +2,7 @@ function matchActions(){
  const b=game.board;
  if(matchLost)return btn('match:reload','载入最新进度','repeat','primary');
  if(matchPaused)return btn('match:pause','继续实战','play','primary');
- if(b.turn===-1)return btn('match:exit','返回训练台','','btn')+btn('match:new','再来一副','dice','primary');
+ if(b.turn===-1)return btn('match:exit','返回训练台','','link')+btn('match:new','再来一副','dice','btn')+btn('post:current','逐手复盘 · '+game.events.filter(e=>!e.p).length+' 手','chart','primary');
  if(!b.h[0].length)return '<span class="muted">你已出完，正在观战</span>'+(matchSpeed===75?'':btn('match:fast','极速观战','skip','btn mini'));
  const my=b.turn===0,sel=matchPicked.length,opts=my?matchChoices():[];
  const pass=!!b.top&&my;

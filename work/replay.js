@@ -67,7 +67,9 @@ function parseDecision(hash){
  return importSteps(...data,'换边复盘 · 第 '+(data[4].length+1)+' 手');
 }
 function openRoute(){
- if(location.hash==='#play'){enterMatch();return true}
+ if(location.hash==='#review/demo'){postWelcome(true);return true}
+ if(location.hash==='#review'){postWelcome();return true}
+ if(location.hash==='#play'){if(post)closePost();else enterMatch();return true}
  if(matchLive&&location.hash===''){leaveMatch();return true}
  if(location.hash.startsWith('#decision/')){
   try{

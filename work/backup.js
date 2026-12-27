@@ -2,6 +2,7 @@ function downloadBackup(){
  const now=new Date(),date=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
  const data={title:'掼研训练备份-'+date,format:'guanyan-backup-2',date:now.toISOString(),library:load('library',[]),mistakes:load('mistakes',[]),progress:storedProgress(),run:readRun(),draft:load('tally2',null)};
  data.journal=getJournal();
+ data.completed=archivedDeals();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=data.title+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -48,7 +49,9 @@ function mergedBackup(data){
 }
 let pendingBackup=null;
 function previewBackup(data){
- const v=mergedBackup(data);pendingBackup=data;
+ const v=mergedBackup(data),deals=mergeDeals(data.completed??[]);pendingBackup=data;
+ if(deals.added)v.summary+='，另有 '+deals.added+' 副已完成实战';
+ if(deals.omitted)v.summary+='。合并后只留最近 20 副，将略去最早的 '+deals.omitted+' 副';
  const cap=v.journal.omitted?`<p class="hint"><b>训练档案最多保留 ${journalCap.toLocaleString()} 次。合并后最早的 ${v.journal.omitted} 条作答不会保留，可能包括本机记录。</b>可先取消并导出本机备份。</p>`:'';
  modal('合并训练备份',`<p class="hint">${v.summary}。重复牌谱自动跳过，保留当前浏览器已有的题库进度。</p>${cap}`,btn('close','取消','','btn')+btn('restoreBackup','合并到本机','','primary'));
 }
@@ -60,6 +63,7 @@ function restoreBackup(){
   const writes=[['library',v.library],['mistakes',v.mistakes],['drillProgress2',v.book]];
   if(v.run)writes.push(['run2',v.run]);
   writes.push(['journal3',v.journal.items]);
+  if(pendingBackup.completed)writes.push(['post1',mergeDeals(pendingBackup.completed).items]);
   if(v.draft)writes.push(['tally2',v.draft]);
   for(const [k,val] of writes){
    const key='gy1.'+k;

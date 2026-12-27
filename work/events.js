@@ -53,6 +53,8 @@ function pin(m){
  solve();
 }
 function click(a,k,n,b){
+ if(a==='post')return postClick(k,b.dataset.a.split(':')[2]);
+ if(a==='mode'&&k==='play'&&post)return closePost();
  if(a==='match')return matchClick(k,b);
  if(a==='mode'&&k==='play')return enterMatch();
  if(a==='mode'&&matchLive)leaveMatch();

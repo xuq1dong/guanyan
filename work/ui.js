@@ -188,7 +188,7 @@ function solve(fallback=false){
 }
 function nav(){
  $('nav').innerHTML=[['solver','牌局求解','solve'],['arrange','起手理牌','layers'],['train','决策训练','target'],['play','整局实战','play']].map(([k,t,i])=>btn('mode:'+k,t,i,(matchLive?'play':mode)===k?'active':'')).join('');
- if(matchLive){$('tools').innerHTML=btn('match:help','实战说明','help','');return}
+ if(matchLive){$('tools').innerHTML=btn('post:archive','往局复盘','book','', 'aria-label="往局复盘"')+(post?btn('post:explain','评分说明','help','','aria-label="评分说明"'):btn('match:help','实战说明','help','','aria-label="实战说明"'));return}
  $('tools').innerHTML=btn('library','我的牌谱','book','')+'<i></i>'+btn('help','使用说明','help','');
  const a=mode==='arrange',t=mode==='train';
  $('title').innerHTML=`<div class="row"><h1>${esc(t?'决策训练':a?'起手理牌':pos.title)}</h1>${a?btn('random','换一手','dice','btn mini subtle'):t?btn('mistakes','错题本 '+load('mistakes',[]).length,'book','btn mini subtle'):btn('examples','示例牌局 '+ic('chevron'),'','btn mini subtle')}</div><div class="actions">${t?btn('random',inRound&&roundAt===9&&round?.done.length===10?'本组小结':'下一题','skip'):btn('new','新建牌局','plus','ghost')}${btn('save','保存牌局','book')}</div>`;

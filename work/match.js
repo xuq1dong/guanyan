@@ -16,7 +16,7 @@ function saveMatch(){
 }
 function matchConflict(){
  stopMatchBot();matchPaused=true;matchLost=true;
- drawMatch();toast('其他标签页已更改这副牌，请重新载入');
+ if(!post)drawMatch();toast('其他标签页已更改这副牌，请重新载入');
 }
 window.addEventListener('storage',e=>{
  if(matchLive&&(e.key===null||e.key==='gy1.match1')&&e.newValue!==matchSaved)matchConflict();
@@ -26,20 +26,21 @@ function loadMatch(){
  try{matchSaved=localStorage.getItem('gy1.match1');matchSynced=true}
  catch{matchSaved=null;matchSynced=false}
  if(matchSaved){
-  try{game=Match.resume(JSON.parse(matchSaved));return}
+  try{game=Match.resume(JSON.parse(matchSaved));archiveMatch(game);return}
   catch{toast('原实战进度无法还原，已重新发牌')}
  }
  game=Match.create({seed:matchRand()});saveMatch();
 }
-function enterMatch(){
+function enterMatch(forReview=false){
  if(matchLive)return;
  closeModal();matchLive=true;
- matchBack=location.hash==='#play'?'':location.hash;
+ matchBack=['#play','#review','#review/demo'].includes(location.hash)?'':location.hash;
  if(location.hash!=='#play')history.replaceState(null,'','#play');
  $('workspace').parentElement.hidden=true;$('arena').hidden=false;
- loadMatch();nav();drawMatch();window.scrollTo(0,0);queueBot();
+ loadMatch();nav();drawMatch();window.scrollTo(0,0);if(!forReview)queueBot();
 }
 function leaveMatch(){
+ stopPost();
  stopMatchBot();matchLive=false;matchPicked=[];matchPaused=false;
  if(location.hash==='#play')history.replaceState(null,'',matchBack||location.pathname+location.search);
  $('workspace').parentElement.hidden=false;$('arena').hidden=true;$('arena').innerHTML='';
@@ -54,10 +55,10 @@ function stopMatchBot(){
 function applyMatch(entry,source){
  Match.step(game,entry,source);
  if(!entry[0])matchPicked=[];
- saveMatch();drawMatch();queueBot();
+ saveMatch();archiveMatch(game);drawMatch();queueBot();
 }
 async function queueBot(){
- if(!matchLive||matchBusy||matchLost||matchPaused||game.board.turn<=0||$('dialog').open)return;
+ if(!matchLive||post||matchBusy||matchLost||matchPaused||game.board.turn<=0||$('dialog').open)return;
  const current=game,p=current.board.turn,start=performance.now(),job=matchBusy={ctl:new AbortController()};
  let entry=null;
  try{
@@ -95,7 +96,7 @@ function matchHelp(){
  <h3>和对家一起争头游</h3><p>你坐在下方，左侧是上家，右侧是下家。每人 27 张牌，按我、下家、对家、上家的顺序行动。对家和你同队。其余三家由本机 guandan-rl 控制，各自只依据自己的手牌和公开记录决策。连接失败时该手用掼研规则代打，界面会标明。</p>
  <h3>选牌与跟牌</h3><p>点选手牌，再点「出牌」。可滑过多张选牌，点已选中的牌取消。红桃级牌是逢人配，有多种合法解释时可切换声明。能接时也可过牌。领出不能过牌。若无人再接，最后出牌的人领出，已出完时由其对家借风。</p>
  <h3>怎样结算</h3><p>拿到头游的一方，搭档是二游、三游、末游时分别升 3、2、1 级。双上立即结束。你先出完可以继续观战，选择「极速」可加快结算。每副单独计分。</p>
- <h3>中途离开</h3><p>浏览器在本机保留最近一副的已确认动作，回来点「整局实战」继续。新开一副会替换它。个人题库与实战分开保存。实战中不展示模型建议或打分。</p></article>`,btn('close','回到实战','play','primary'));
+ <h3>续打和复盘</h3><p>浏览器保留一副当前进度，新开一副会替换它。打完后点「逐手复盘」，按当时已知的信息比较你的每次出牌和过牌。「往局复盘」保留最近 20 副已结束的实战，可用「我的牌谱」备份。实战中不展示模型建议或打分。</p></article>`,btn('close','回到实战','play','primary'));
 }
 $('dialog').addEventListener('close',()=>{if(matchLive)queueBot()});
 function matchHand(){
