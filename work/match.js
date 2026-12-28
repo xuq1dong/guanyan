@@ -8,9 +8,9 @@ const matchRand=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 function saveMatch(){
  const data=JSON.stringify(Match.snapshot(game));
  try{
-  const prev=localStorage.getItem('gy1.match1');
+  const prev=localStorage.getItem('gy1.'+matchSlot);
   if(matchSynced&&prev!==matchSaved){matchConflict();return}
-  localStorage.setItem('gy1.match1',data);
+  localStorage.setItem('gy1.'+matchSlot,data);
   matchSaved=data;matchSynced=true;
  }catch{matchSynced=false}
 }
@@ -19,24 +19,26 @@ function matchConflict(){
  if(!post)drawMatch();toast('其他标签页已更改这副牌，请重新载入');
 }
 window.addEventListener('storage',e=>{
- if(matchLive&&!fieldBranch&&(e.key===null||e.key==='gy1.match1')&&e.newValue!==matchSaved)matchConflict();
+ if(matchLive&&!fieldBranch&&(e.key===null||e.key==='gy1.'+matchSlot)&&e.newValue!==matchSaved)matchConflict();
 });
-function loadMatch(){
+function loadMatch(slot=matchSlot){
+ matchSlot=slot;
  rackLeave();
  tributePick=null;matchPicked=[];matchLost=matchPaused=false;
- try{matchSaved=localStorage.getItem('gy1.match1');matchSynced=true}
+ try{matchSaved=localStorage.getItem('gy1.'+slot);matchSynced=true}
  catch{matchSaved=null;matchSynced=false}
  if(matchSaved){
-  try{game=Match.resume(JSON.parse(matchSaved));archiveMatch(game);return}
+  try{game=Match.resume(JSON.parse(matchSaved));if(!!game.book!==(slot==='human1'))throw Error();archiveMatch(game);return}
   catch{toast('原实战进度无法还原，已重新发牌')}
  }
- game=Match.create({seed:matchRand()});saveMatch();
+ game=slot==='human1'?humanDeal(humanRandom()):Match.create({seed:matchRand()});saveMatch();
 }
-function enterMatch(forReview=false){
+function enterMatch(forReview=false,slot=load('playSlot','match1')==='human1'?'human1':'match1'){
  if(matchLive)return;
  closeModal();matchLive=true;
- matchBack=['#play','#review','#review/demo'].includes(location.hash)?'':location.hash;
- if(location.hash!=='#play')history.replaceState(null,'','#play');
+ matchBack=['#play','#human','#review','#review/demo'].includes(location.hash)?'':location.hash;
+ matchSlot=slot;keep('playSlot',slot);
+ if(location.hash!==matchRoute())history.replaceState(null,'',matchRoute());
  $('workspace').parentElement.hidden=true;$('arena').hidden=false;
  loadMatch();
  if(!forReview&&game.board.turn===-1)fieldQueue(Match.snapshot(game));
@@ -48,7 +50,7 @@ function leaveMatch(){
  stopPost();
  fieldBranch=null;
  stopMatchBot();matchLive=false;matchPicked=[];matchPaused=false;
- if(location.hash==='#play')history.replaceState(null,'',matchBack||location.pathname+location.search);
+ if(['#play','#human'].includes(location.hash))history.replaceState(null,'',matchBack||location.pathname+location.search);
  $('workspace').parentElement.hidden=false;$('arena').hidden=true;$('arena').innerHTML='';
  if(!$('left').children.length)setPos(pos,'solver');
  else {nav();drawHand()}
@@ -73,8 +75,9 @@ function applyMatch(entry,source){
 async function queueBot(){
  if(!matchLive||post||matchBusy||matchLost||matchPaused||game.exchange?.pending||game.board.turn<=0||$('dialog').open)return;
  const current=game,p=current.board.turn,start=performance.now(),job=matchBusy={ctl:new AbortController()};
- let entry=null;
- try{
+ const scripted=Match.scripted(current);
+ let entry=scripted;
+ if(!scripted)try{
   job.timeout=setTimeout(()=>job.ctl.abort(),6500);
   const payload=Match.request(current,matchRand()>>>1);
   const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json','X-Guanyan':'1'},body:JSON.stringify(payload),signal:job.ctl.signal});
@@ -90,7 +93,7 @@ async function queueBot(){
  job.delay=setTimeout(()=>{
   if(matchBusy!==job||current!==game||!matchLive||matchPaused)return;
   matchBusy=null;
-  try{applyMatch(entry||Match.rule(current),entry?'model':'rule')}
+  try{applyMatch(entry||Match.rule(current),scripted?'record':entry?'model':'rule')}
   catch{matchPaused=true;drawMatch();toast('这手没能完成，请点继续重试')}
  },Math.max(0,matchSpeed-(performance.now()-start)));
  };
@@ -110,7 +113,8 @@ function matchConfig(){
 function matchHelp(){
  stopMatchBot();
  modal('整局实战',`<article>
- <h3>和对家一起争头游</h3><p>你坐在下方，左侧是上家，右侧是下家。每人 27 张牌，按我、下家、对家、上家的顺序行动。对家和你同队。其余三家由本机 guandan-rl 控制，各自只依据自己的手牌和公开记录决策。连接失败时该手用掼研规则代打，界面会标明。</p>
+ <h3>真人同牌</h3><p>选一副真人牌谱，坐到其中一位玩家的位置。其他人先照原谱出，第一次出法不同后由 AI 续打。两种实战各自保存进度。同牌训练从进还贡后开始，每副独立结算。复盘会标明哪些动作仍在同一局面。</p>
+ <h3>和对家一起争头游</h3><p>你坐在下方，左侧是上家，右侧是下家。每人 27 张牌，按我、下家、对家、上家的顺序行动。对家和你同队。随机实战中，其余三家由本机 guandan-rl 控制，各自只依据自己的手牌和公开记录决策。连接失败时该手用掼研规则代打，界面会标明。</p>
  <h3>选牌与跟牌</h3><p>点选手牌，再点「出牌」。可滑过多张选牌，点已选中的牌取消。红桃级牌是逢人配，有多种合法解释时可切换声明。能接时也可过牌。领出不能过牌。若无人再接，最后出牌的人领出，已出完时由其对家借风。</p>
  <h3>一键理牌与帮我选牌</h3><p>点「一键理牌」自动分组，点方案名或「换个理法」切换。相同分组会合并。点组名选中整组，仍可逐张调整，点「恢复排序」退回原牌序。跟牌时点「帮我选牌」挑一组能压住的牌，再点换一组。同牌型优先，炸弹排在后面。请核对牌型声明，点「出牌」才会打出。这两个工具只用手牌和桌面，按规则选牌，不评估胜率。</p>
  <h3>从 2 打到过 A</h3><p>双方各自升级。拿头游的一方，搭档是二游、三游、末游时分别升 3、2、1 级。双上立即结束本副。下一副打赢家的新级别，最高到 A。必须在自己打 A 时拿头游且搭档不是末游才过关。未过关保留 A，可再打，不限次数。</p>
@@ -136,12 +140,24 @@ function matchChoices(){
  return matchPicked.length?E.identify(matchPicked.map(i=>h[i]),game.L,game.board.top):[];
 }
 function matchClick(k,b){
- if(!matchLive)return;
+ if(!matchLive||post)return;
+ if(fieldBranch&&['human','random','beginHuman','pickHuman','sample','repeatHuman','nextHuman'].includes(k))return;
  if(fieldBranch&&['new','deal','reload','next','confirm','gift','ledger'].includes(k))return;
  if(k==='reload'){stopMatchBot();loadMatch();drawMatch();queueBot();return}
  if(matchLost)return;
  const board=game.board;
  switch(k){
+ case 'human':return load('human1',null)?switchMatch('human1'):humanConfig();
+ case 'random':return switchMatch('match1');
+ case 'pickHuman':return humanConfig();
+ case 'sample':
+  $('hbId').value=b.dataset.hand;
+  if(b.dataset.seat!=null)$('hbChair').value=b.dataset.seat;
+  $('hbNote').textContent='已选第 '+b.dataset.hand+' 副，可以更换座位。';return;
+ case 'beginHuman':return humanBegin();
+ case 'nextHuman':case 'repeatHuman':
+  if(game.book&&board.turn===-1)switchMatch('human1',k==='nextHuman'?humanDeal(humanRandom(game.book.id)):humanDeal(game.book.id,game.book.chair));
+  return;
  case 'ledger':return seriesLedger();
  case 'next':return seriesNext();
  case 'confirm':return seriesConfirm();

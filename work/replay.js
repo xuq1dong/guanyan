@@ -74,7 +74,12 @@ function openRoute(){
  }
  if(location.hash==='#review/demo'){postWelcome(true);return true}
  if(location.hash==='#review'){postWelcome();return true}
- if(location.hash==='#play'){if(post)closePost();else enterMatch();return true}
+ if(['#play','#human'].includes(location.hash)){
+  const slot=location.hash==='#human'?'human1':'match1';
+  if(post)closePost();
+  if(!matchLive)enterMatch(false,slot);else if(slot!==matchSlot)switchMatch(slot);
+  return true;
+ }
  if(matchLive&&location.hash===''){leaveMatch();return true}
  if(location.hash.startsWith('#decision/')){
   try{

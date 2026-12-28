@@ -3,7 +3,7 @@ function matchActions(){
  if(matchLost)return btn('match:reload','载入最新进度','repeat','primary');
  if(matchPaused)return btn('match:pause','继续实战','play','primary');
  if(b.turn===-1&&fieldBranch)return btn('field:branch:'+fieldBranch.key,'重新续打','repeat','btn')+btn('field:back','返回错题本','arrow','primary');
- if(b.turn===-1)return seriesActions();
+ if(b.turn===-1)return game.book?humanActions():seriesActions();
  if(!b.h[0].length)return '<span class="muted">你已出完，正在观战</span>'+(matchSpeed===75?'':btn('match:fast','极速观战','skip','btn mini'));
  const my=b.turn===0,sel=matchPicked.length,opts=my?matchChoices():[];
  const pass=!!b.top&&my;
@@ -35,9 +35,9 @@ function matchResult(out){
  const win=out.score>0,value=Math.abs(out.score);
  const rows=out.order.map((p,j)=>`<div class="m-place ${p%2===0?'mine':''}"><small>${matchNames[j]}</small><b>${seat[p]}</b></div>`);
  const note=value===3?'双上，另外两家不再排名':value===2?'头游与三游同队':'头游与末游同队';
- return `<div class="m-end"><span class="m-award">${ic('crown')}</span><h2>${fieldBranch?(win?'我方':'对方')+'续打获胜':seriesHeadline(out)}</h2>
+ return `<div class="m-end"><span class="m-award">${ic('crown')}</span><h2>${fieldBranch?(win?'我方':'对方')+'续打获胜':game.book?(win?'我方':'对方')+'拿头游':seriesHeadline(out)}</h2>
  <div class="m-places">${rows.join('')}</div>
- ${fieldBranch?'':seriesResult()}
+ ${fieldBranch?'':game.book?'<b class="s-summary">'+humanStatus()+'</b>':seriesResult()}
  <p>${note} · 我方单副得分 ${signed(out.score,0)}</p><small>共 ${game.trick} 圈　我出牌 ${game.events.filter(e=>!e.p&&e.m.c.length).length} 次　过牌 ${game.events.filter(e=>!e.p&&!e.m.c.length).length} 次</small></div>`;
 }
 function matchMiddle(){
@@ -53,7 +53,7 @@ function matchFeed(){
  return `<aside class="m-feed"><div class="m-feed-head"><h3>最近出牌</h3><span>第 ${game.trick} 圈</span></div>
  ${events.length?'<div class="m-trail">'+events.map(e=>`<div class="m-event ${e.trick===game.trick?'now':''} ${e.p%2?'':'friend'}">
  <span class="me-who">${seat[e.p]}</span><div><b>${E.name(e.m)}</b>${e.m.c.length?'<small>'+faces(e.m.c,game.L)+'</small>':''}</div>
- <em>${e.place?matchNames[e.place-1]:e.wind?'借风':e.lead?'领出':e.source==='rule'?'规则':''}</em></div>`).join('')+'</div>':
+ <em>${e.source==='record'?'原谱':e.place?matchNames[e.place-1]:e.wind?'借风':e.lead?'领出':e.source==='rule'?'规则':''}</em></div>`).join('')+'</div>':
  `<div class="m-primer">${ic('layers')}<b>新的一副</b><p>你和对家是一队。<br>拿到头游后，对家名次<br>决定我方升几级。</p>
  <div>${['二游','三游','末游'].map((n,i)=>'<span>'+n+'<strong>+'+(3-i)+' 级</strong></span>').join('')}</div></div>`}
  </aside>`;
@@ -65,10 +65,10 @@ function drawMatch(){
  const b=game.board,out=Match.outcome(game),n=b.h[0].length;
  const errors=game.events.filter(e=>e.source==='rule').length;
  const live=!out&&!matchLost,wait=matchPaused||matchLost;
- $('arena').innerHTML=`<div class="m-heading"><div class="inline"><h1>${fieldBranch?'原局续打 · 第 '+(fieldBranch.row.i+1)+' 手':'整局实战'}</h1>
- ${fieldBranch?'':seriesBadge()}<span class="m-sub ${errors?'warn':''}">${errors?'规则代打 '+errors+' 手':'guandan-rl'}</span></div>
+ $('arena').innerHTML=`<div class="m-heading"><div class="inline"><h1>${fieldBranch?'原局续打 · 第 '+(fieldBranch.row.i+1)+' 手':game.book?'真人同牌':'整局实战'}</h1>
+ ${fieldBranch?'':game.book?humanHeading():seriesBadge()}<span class="m-sub ${errors?'warn':''}">${errors?'规则代打 '+errors+' 手':game.book?humanStatus():'guandan-rl'}</span></div>
  <div class="inline">${live?select('mSpeed',matchDelays,matchSpeed,'电脑出牌速度')+btn('match:pause',matchPaused?'继续':'暂停',matchPaused?'play':'stop','btn mini'):''}
- ${fieldBranch?btn('field:back','回错题本','','btn mini'):matchLost?'':btn('match:new','新开一场','dice','btn mini')}</div></div>
+ ${humanControls()}</div></div>
  <div class="m-main"><section class="m-felt ${out?'settled':''}">
  <div class="m-ring"></div><div class="m-badge">打 <b>${E.face(game.L)}</b><span>${game.bank?'对方':'我方'}打级</span></div>
  <div class="m-trick">第 ${game.trick} 圈</div>
@@ -81,7 +81,7 @@ function drawMatch(){
  <div id="mActions" class="${out||wait||!n?'solo':''}">${matchActions()}</div>
  </section>
  ${out&&!fieldBranch?fieldEnd():''}
- <div class="m-foot">${ic('safe')}${fieldBranch?'续打不保存，原局不变':matchLost?'另一标签页已更改本副进度':matchSynced?(out?'本副已结束':'本场进度已自动保存'):'无法保存，请勿刷新'}<span>${errors?'模型未能出牌的回合由掼研规则接手':'从 2 到过 A · 对家与你同队'}</span></div>`;
+ <div class="m-foot">${ic('safe')}${fieldBranch?'续打不保存，原局不变':matchLost?'另一标签页已更改本副进度':matchSynced?(out?'本副已结束':game.book?'同牌进度已保存':'本场进度已自动保存'):'无法保存，请勿刷新'}<span>${errors?'模型未能出牌的回合由掼研规则接手':game.book?'KSCB · 第 '+game.book.match+' 场第 '+game.book.round+' 副 · 进还贡后起打':'从 2 到过 A · 对家与你同队'}</span></div>`;
  const trail=$('arena').querySelector('.m-trail');
  if(trail)trail.scrollTop=trail.scrollHeight;
  drawRack();

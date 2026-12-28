@@ -1,6 +1,6 @@
 let post=null;
 const postCap=20,postMemory=new Map();
-const postKey=data=>JSON.stringify([data.seed,data.L,data.bank,data.first,data.series,data.log]);
+const postKey=data=>JSON.stringify([data.seed,data.L,data.bank,data.first,data.series,data.log,data.human]);
 function archivedDeals(){
  const data=load('post1',[]);
  return Array.isArray(data)?data.slice(0,postCap):[];
@@ -31,7 +31,7 @@ function postArchive(){
   try{
    const g=Match.resume(data),r=Match.outcome(g);if(!r)return '';
    const n=g.events.filter(e=>!e.p).length;
-   return btn('post:open:'+i,`<div><b>打 ${E.face(g.L)}　·　我的 ${n} 手</b><small>${esc(new Date(at).toLocaleString('zh-CN',{hour12:false}))}</small></div><strong class="${r.score>0?'good':'warn'}">${signed(r.score,0)} 级</strong>${ic('arrow')}`,'','post-record');
+   return btn('post:open:'+i,`<div><b>${g.book?'同牌 #'+g.book.id+' · 座位 '+(g.book.chair+1)+' · ':''}打 ${E.face(g.L)}　·　我的 ${n} 手</b><small>${esc(new Date(at).toLocaleString('zh-CN',{hour12:false}))}</small></div><strong class="${r.score>0?'good':'warn'}">${signed(r.score,0)} 级</strong>${ic('arrow')}`,'','post-record');
   }catch{return ''}
  }).join('');
  modal('往局复盘',`<p class="hint">保留本机最近 ${postCap} 副已结束的实战，按归档时间排列。可在「我的牌谱」中全部备份。</p>${entries||'<div class="empty">还没有打完的牌局。结算后就可以逐手复盘。</div>'}`,btn('post:demo','看示例复盘','eye','link')+btn('close','返回','','btn'));
@@ -54,7 +54,7 @@ const postWorkerURL=URL.createObjectURL(new Blob([makeEngine.toString(),'\n',pos
  onmessage=({data})=>{
   try{
    if(data.reveal){
-    const solved=E.exact(E.normalize(data.p));
+    const solved=E.exact(E.normalize(data.p),()=>{},data.dual?2000000:380000);
     postMessage({exact:solved.rows.map(({m,ys})=>({m,ev:ys[0]}))});
    }else postMessage({score:postSamples(E,data)});
   }catch(e){postMessage({error:e.message})}
@@ -63,7 +63,7 @@ function stopPost(){
  if(!post)return;
  const ctx=post;post=null;
  ctx.abort.abort();ctx.worker?.terminate();ctx.revealJob?.terminate();ctx.reject?.(Error('停止复盘'));
- if(['#review','#review/demo'].includes(location.hash))history.replaceState(null,'','#play');
+ if(['#review','#review/demo'].includes(location.hash))history.replaceState(null,'',matchRoute());
 }
 function closePost(){
  stopPost();closeModal();nav();drawMatch();window.scrollTo(0,0);queueBot();
@@ -91,7 +91,8 @@ async function postFetch(ctx,path,req,ms){
 }
 async function postScore(ctx,x){
  const total=x.p.n.reduce((a,b)=>a+b,0);
- if(total<=14&&x.t){
+ const dual=!!ctx.data.human;
+ if(!dual&&total<=14&&x.t){
   try{
    const data=await postFetch(ctx,'study',x.req,22000);
    const answer=PostEngine.fromStudy(x,data);
@@ -99,10 +100,17 @@ async function postScore(ctx,x){
   }catch{}
  }
  if(ctx.abort.signal.aborted)return;
- let choice=null;
- try{choice=PostEngine.chooseAI(x,await postFetch(ctx,'analyze',x.req,7800))}catch{}
+ let choice=null,rl=null;
+ try{
+  const data=await postFetch(ctx,'analyze',x.req,dual?30000:7800);
+  rl=PostEngine.checkMove(data.top,x);choice=PostEngine.chooseAI(x,data);
+  if(dual&&rl&&!ctx.abort.signal.aborted){
+   x.rl=rl;
+   if(ctx===post&&post.index===x.i)postDetail();
+  }
+ }catch{}
  if(ctx.abort.signal.aborted)return;
- return new Promise((resolve,reject)=>{
+ const scored=await new Promise((resolve,reject)=>{
   ctx.reject=reject;
   const w=ctx.worker??=new Worker(postWorkerURL);
   w.onerror=()=>{w.terminate();ctx.worker=null;reject(Error('模拟失败'))};
@@ -110,10 +118,42 @@ async function postScore(ctx,x){
    try{
     if(data.error)throw Error(data.error);
     const r=data.score;
-    r.kind=PostEngine.grade(r);resolve(r);
+    r.kind=PostEngine.grade(r);
+    if(r.guide&&['review','major','good'].includes(r.kind)){
+     if(!r.guide.rl)r.kind='unclear';
+     else if(E.group(r.guide.rl)!==E.group(r.guide.sim))r.kind='split';
+    }
+    resolve(r);
    }catch(e){reject(e)}
   };
-  w.postMessage({p:x.p,m:x.m,seed:x.req.seed,choice});
+  w.postMessage({p:x.p,m:x.m,seed:x.req.seed,choice,dual,rl});
+ });
+ if(dual&&total<=18&&!ctx.abort.signal.aborted){
+  const rows=await humanAfterCheck(ctx,x);
+  if(rows){
+   const value=m=>rows.find(z=>PostEngine.same(z.m,m))?.ev;
+   const mine=value(x.m),other=value(scored.alt);
+   if(Number.isFinite(mine)&&Number.isFinite(other)){
+    scored.guide.audit={mine,other,best:Math.max(...rows.map(z=>z.ev)),rows};
+    if((fieldRed(scored.kind)&&mine>=other)||(scored.kind==='good'&&mine<other)){
+     scored.guide.veto=true;scored.kind=mine===other?'close':'split';
+    }
+   }
+  }else if(fieldRed(scored.kind))scored.kind='unclear';
+ }
+ return scored;
+}
+// After blind scoring has finished, use an isolated worker with the actual deal.
+// This only screens uncertain teaching labels. It never ranks the blind candidates.
+function humanAfterCheck(ctx,x){
+ const hands=PostEngine.reveal(ctx.data,x.t);
+ return new Promise(resolve=>{
+  const w=new Worker(postWorkerURL),signal=ctx.abort.signal;
+  const done=rows=>{signal.removeEventListener('abort',cancel);w.terminate();resolve(rows)};
+  const cancel=()=>done(null);
+  signal.addEventListener('abort',cancel,{once:true});
+  w.onmessage=e=>done(e.data.exact);w.onerror=cancel;
+  w.postMessage({reveal:true,dual:true,p:{...x.p,h:hands}});
  });
 }
 async function postRun(ctx){
@@ -176,10 +216,11 @@ function postClick(action,arg){
   if(rows[i])postSelect(rows[i].i);break;
  }
  case 'retry':{
-  for(const x of post.list)if(['rules'].includes(x.answer?.method)||x.answer?.kind==='error')x.answer=null;
+  for(const x of post.list)if(['rules'].includes(x.answer?.method)||x.answer?.kind==='error'){x.answer=null;x.rl=null}
   post.filter='all';postRefresh(true);postRun(post);break;
  }
  case 'explain':postHelp();break;
+ case 'source':if(post.match.book)humanSource();break;
  case 'past':modal('这手之前的公开动作','<div class="pr-past">'+$('prDetail').past+'</div>',btn('close','返回复盘','','btn'),'bigger');document.querySelector('#dialog .content').scrollTop=99999;break;
  case 'reveal':postReveal();break;
  case 'hide':postSelect(post.index);break;

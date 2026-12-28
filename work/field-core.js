@@ -9,7 +9,7 @@ const fieldThemes={
 const fieldRed=k=>k==='major'||k==='review';
 function fieldId(d){
  let n=2166136261;
- for(const c of JSON.stringify(d.series?[d.series,d.log]:d.log))n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;
+ for(const c of JSON.stringify(d.human?[d.human,d.log]:d.series?[d.series,d.log]:d.log))n=Math.imul(n^c.charCodeAt(0),16777619)>>>0;
  return [d.seed,d.L,d.bank,d.first,n].join('-');
 }
 function fieldTheme(x,alt){

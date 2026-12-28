@@ -17,6 +17,8 @@ function postMove(m,L,full=false){
 }
 function postTitle(x){
  const r=x.answer,m=E.name(x.m);
+ if(r?.guide?.veto)return r.kind==='close'?'实际底牌下同分，不判错':'暗牌估算和明牌结果相反，不判错';
+ if(r?.guide?.rl&&r.kind==='split')return '两种判断有分歧，先不判错';
  if(!r)return '正在还原当时的选择';
  if(r.kind==='forced')return !x.m.c.length?'只能过牌，这手没有失误':'只有这一手能出';
  if(r.kind==='error')return '没能算完，暂不评价';
@@ -47,6 +49,10 @@ function postReasons(x,own,other){
   return `<p>${cause}${own.notes.at(-1)}这手不计好坏。</p>`;
  }
  const facts=[],moves=[m,b],pass=moves.find(z=>!z.c.length);
+ if(r.guide?.audit){
+  const {mine,other}=r.guide.audit;
+  facts.push('赛后固定实际底牌，假设四家都最优续打，你的'+E.name(m)+'为 '+signed(mine,0)+' 级，'+E.name(b)+'为 '+signed(other,0)+' 级。'+(r.guide.veto?'这和暗牌估算的判断不同，这手不收进错题本。':'这项核验不参与两个 AI 选牌。'));
+ }
  const short=z=>E.name(z),take=moves.find(z=>z.c.length);
  const focus=r.kind==='review'||r.kind==='major'?b:r.kind==='good'?m:null;
  if(p.out[0]===2)facts.push('对家已经拿到头游。'+(p.out.length===1?'你能第二个走完就双上，赶在任一对手前走完也能保住两级。':'现在争的是三游。你先走就升两级，落到末游只能升一级。'));
@@ -123,7 +129,7 @@ function postEvidence(x){
  const r=x.answer,study=r.method==='study',ai=r.method==='ai';
  const d=r.diff,larger=d>0?'对照出法':'你的出法';
  const sentence=d===0?'两手平均净升级相同。':larger+'平均多拿 '+postNum(Math.abs(d))+' 级。';
- const vote=study?'按牌谱推测其余三家的手牌，首手以后按明牌最优应对，比较了 '+r.candidates+' 个候选。':
+ const vote=r.guide?'这里比较你的「'+E.name(x.m)+'」和「'+E.name(r.alt)+'」。':study?'按牌谱推测其余三家的手牌，首手以后按明牌最优应对，比较了 '+r.candidates+' 个候选。':
   ai?'guandan-rl 首选'+(r.agree?'与你一致。另选一手备选来比较。':'是对照出法「'+E.name(r.alt)+'」。'):'本机 AI 未能提供可对照的出法，先用规则模拟筛选，再换独立分牌比较。';
  const note=study?'换成均匀分牌'+(r.sampled?'抽样 ':'遍历 ')+r.count.toLocaleString()+' 次，对照出法相对你为 '+postDiff(r.uniform.diff)+' 级。':
  '双方共用相同的均匀分牌，后续都用掼研规则出牌。';
@@ -161,14 +167,15 @@ function postDetail(){
   const A=moveStructure(p,m),B=r.alt?moveStructure(p,r.alt):null;
   analysis=`<div class="pr-explain"><h2 class="${postTone(r.kind)}">${r.method==='rules'?'仅规则模拟 · ':''}${postTitle(x)}</h2>
   <section class="pr-why"><h3>为什么</h3>${postReasons(x,A,B)}</section>
+  ${r.alt&&g.book?'<details class="hb-evidence"><summary>查看配对模拟和余牌</summary>':''}
   ${r.alt?`<div class="pr-versus">${postSide(x,m,A,true)}${postSide(x,r.alt,B,false)}</div>`:''}
-  ${r.alt?postEvidence(x):''}
+  ${r.alt?postEvidence(x):''}${r.alt&&g.book?'</details>':''}
   ${!ctx.demo&&fieldRed(r.kind)?'<div class="field-tools">'+fieldActions(fieldId(ctx.data)+'-'+x.t)+'</div>':''}
   <div class="pr-check" id="prReveal">${btn('post:reveal',p.n.reduce((a,b)=>a+b)<=18?'揭牌核验 · 明牌精算':'查看当时四家手牌','eye','btn mini')}
-  <small>只作事后核对，原评价保持不变</small></div></div>`;
+  <small>${g.book?'事后核对，两个 AI 的盲打首选保持不变':'只作事后核对，原评价保持不变'}</small></div></div>`;
  }else analysis=`<div class="pr-wait">${ic('chart')}<b>你选了${E.name(m)}</b><p>${ctx.busy===x?'正在比较两种出法，先看看当时的手牌。':'当前分析结束后优先计算这一手。'}</p></div>`;
  const target=$('prDetail');
- target.innerHTML=action+analysis;
+ target.innerHTML=action+(g.book?humanPanel(x):'')+analysis;
  target.past=history;
 }
 function postReveal(){
@@ -186,9 +193,15 @@ function postReveal(){
   const best=data.exact.slice().sort((a,b)=>b.ev-a.ev)[0],played=data.exact.find(a=>PostEngine.same(a.m,x.m));
   if(!played)return finish('没有找到完全相同的原出法。');
   const other=data.exact.find(a=>x.answer?.alt&&PostEngine.same(a.m,x.answer.alt));
-  finish('若从这里开始明牌最优应对，你的选择为 '+signed(played.ev,0)+' 级。'+(other?'对照出法为 '+signed(other.ev,0)+' 级。':'')+(best.ev===played.ev?'你的出法与明牌最优同分。':'明牌最优之一为 '+postMove(best.m,x.p.L,true)+'，净升级 '+signed(best.ev,0)+' 级。')+'这只反映实际分牌下的推演。');
+  const score=(label,m)=>{
+   const z=m&&data.exact.find(a=>PostEngine.same(a.m,m));
+   return z?label+'为 '+signed(z.ev,0)+' 级。':'';
+  };
+  const refs=ctx.match.book?score('真人原谱',x.original?.aligned&&x.original.m)+score('guandan-rl',x.answer?.guide?.rl)+score('掼研',x.answer?.guide?.sim):score('对照出法',other?.m);
+  finish('若从这里开始明牌最优应对，你的选择为 '+signed(played.ev,0)+' 级。'+refs+(best.ev===played.ev?'你的出法与明牌最优同分。':'明牌最优之一为 '+postMove(best.m,x.p.L,true)+'，净升级 '+signed(best.ev,0)+' 级。')+'这只反映实际分牌下的推演。');
  };
- w.postMessage({reveal:true,p:{...x.p,h:hands}});
+ if(x.answer?.guide?.audit)w.onmessage({data:{exact:x.answer.guide.audit.rows}});
+ else w.postMessage({reveal:true,dual:!!ctx.match.book,p:{...x.p,h:hands}});
 }
 function postMount(){
  const g=post.match,end=Match.outcome(g);
@@ -248,6 +261,7 @@ function postRefresh(detail=false,scroll=false){
  }
 }
 function postHelp(){
+ if(post?.match.book)return humanExplain();
  modal('怎么看逐手评价',`<article>
  <h3>每手独立判断</h3><p>只看你行动前的手牌、余牌张数和此前公开动作。强制过牌或唯一合法出法单列。该手之后发生的动作、真实底牌和本副输赢不参与评分。每手差值都是当时的估计，不能相加计算总损失。</p>
  <h3>怎么选对照出法</h3><p>通常对照 guandan-rl 的首选。首选与你完全相同时，再取一手模型备选，优先比较不同牌组。两手共用 512 次均匀分牌，后续由掼研规则出牌。模型不可用时先用 48 次规则模拟选一手，再换样本比较，页面会标出。</p>

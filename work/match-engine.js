@@ -2,8 +2,14 @@
 const Match=(()=>{
  const ok=(v)=>{if(!v)throw Error('实战存档或出牌有误')};
  const int=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
- function create({seed,L=0,bank=0,first=0,series=null}){
+ function create({seed,L=0,bank=0,first=0,series=null,human}){
   ok(int(seed,4294967295)&&int(L,12)&&int(bank,1)&&int(first,3));
+  if(human){
+   ok(!series&&int(human.chair,3));
+   const book=HumanBook.read(human.id,human.chair);
+   const {h,L,bank,first}=book;
+   return {seed,L,bank,first,book,split:null,series:null,exchange:null,board:{h,turn:first,owner:3,top:null,out:[]},log:[],events:[],trick:1,wind:false};
+  }
   const {h}=E.deal({h:[[],[],[],[]],n:[27,27,27,27],pool:E.deck},E.random(seed));
   let exchange=null;
   if(series){
@@ -18,6 +24,13 @@ const Match=(()=>{
   ok(p>=0&&g.log.length<432&&!g.exchange?.pending);
   const m=recordedMove(entry,g.L,p,b.top);
   const next=E.advance(b,m);
+  if(g.book&&g.split==null){
+   const original=g.book.log[g.log.length];
+   if(!original||original.join()!==[p,...rankKey(m,g.L)].join()){
+    ok(p===0);
+    g.split=g.log.length;
+   }else if(p)source='record';
+  }
   const ended=next.turn<0;
   const closed=!ended&&!next.top;
   const wind=closed&&next.turn!==next.owner;
@@ -27,10 +40,10 @@ const Match=(()=>{
   return event;
  }
  function snapshot(g){
-  return {v:g.series?2:1,...(g.series?{series:g.series}:{}),seed:g.seed,L:g.L,bank:g.bank,first:g.first,log:g.log,rule:g.events.flatMap((e,i)=>e.source==='rule'?[i]:[])};
+  return {v:g.book?3:g.series?2:1,...(g.book?{human:{id:g.book.id,chair:g.book.chair}}:g.series?{series:g.series}:{}),seed:g.seed,L:g.L,bank:g.bank,first:g.first,log:g.log,rule:g.events.flatMap((e,i)=>e.source==='rule'?[i]:[])};
  }
  function resume(data){
-  ok((data?.v===1&&!data.series||data?.v===2&&data.series)&&Array.isArray(data.log)&&data.log.length<=432&&Array.isArray(data.rule)&&data.rule.length<=data.log.length);
+  ok((data?.v===3&&data.human&&!data.series||!data?.human&&(data?.v===1&&!data.series||data?.v===2&&data.series))&&Array.isArray(data.log)&&data.log.length<=432&&Array.isArray(data.rule)&&data.rule.length<=data.log.length);
   const g=create(data),rule=new Set(data.rule);
   ok(g.first===data.first&&g.L===data.L&&g.bank===data.bank);
   for(const [i,row] of data.log.entries()){
@@ -64,5 +77,6 @@ const Match=(()=>{
   if(rest.length===1)order.push(rest[0]);
   return {score,order,unranked:rest.length===2?rest:[]};
  }
- return {create,step,snapshot,resume,request,rule,outcome};
+ function scripted(g){return g.book&&g.split==null?g.book.log[g.log.length]:null}
+ return {create,step,snapshot,resume,request,rule,outcome,scripted,reference:g=>HumanBook.reference(g)};
 })();

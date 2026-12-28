@@ -88,7 +88,7 @@ function seriesTable(){
    card(c,'s-eligible'+(selected===i?' chosen':''),'match:gift',`data-gift="${c}" data-slot="${i}" aria-pressed="${selected===i}"`,game.L):
    card(c,x.role?'s-dim':'','','',game.L)).join('');
  $('arena').innerHTML=`<div class="m-heading"><div class="inline"><h1>整局实战</h1>${seriesBadge()}</div>
- <div class="inline">${btn('match:help','规则说明','help','btn mini')}${btn('match:new','新开一场','dice','btn mini')}</div></div>
+ <div class="inline">${btn('match:human','真人同牌','book','btn mini hb-open')+btn('match:help','规则说明','help','btn mini')}${btn('match:new','新开一场','dice','btn mini')}</div></div>
  <section class="s-tribute"><div class="s-title"><span>第 ${seriesNumber()} 副　·　${sideName(game.bank)}打 ${E.face(game.L)}</span><h2>${kind}　·　${seat[game.first]}先出</h2></div>
  <div class="s-pairs">${seriesTransfers(x)}${x.tie?'<small>两张贡牌同大，头游的下家向头游进贡并先出。</small>':''}</div></section>
  <section class="m-hand s-select"><div class="between"><h3>${x.role?'点选亮起的牌'+label:'我的手牌'}</h3><span class="warn">♥ ${E.face(game.L)} 逢人配</span></div>

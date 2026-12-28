@@ -6,7 +6,7 @@ const PostEngine=(()=>{
  function timeline(data){
   const g=Match.resume(data);
   if(!Match.outcome(g))throw Error('本副尚未结束');
-  const start=Match.create(data),list=[];
+  const start=Match.create(data),list=[],refs=g.book?Match.reference(g):null;
   for(let t=0;t<g.log.length;t++){
    const row=g.log[t],b=start.board;
    if(!row[0]){
@@ -17,6 +17,7 @@ const PostEngine=(()=>{
     const legal=E.root(E.normalize(p));
     if(!legal.some(x=>same(x,m)))throw Error('原出法无法还原');
     list.push({i:list.length,t,p,m,top:b.top,trick:start.trick,wind:start.wind,req,legal:legal.length,
+     ...(refs?{original:refs[list.length]||null}:{}),
      answer:legal.length===1?{kind:'forced'}:null});
    }
    Match.step(start,row);
@@ -76,13 +77,23 @@ const PostEngine=(()=>{
   const r={method:'study',n:s.totals[1],sampled:s.sampled,count:s.totals[0],candidates:options.length,uniform,alt:options[b],mine:dist(a),other:dist(b),...pair};
   r.kind=grade(r);return r;
  }
- return {labels,same,timeline,reveal,grade,chooseAI,fromStudy};
+ return {labels,same,timeline,reveal,grade,checkMove,chooseAI,fromStudy};
 })();
 
 // Executed identically in a browser worker and in the offline test suite.
-function postSamples(E,{p,m,seed,choice,n=512}){
+function postSamples(E,{p,m,seed,choice,n=512,dual=false,rl=null,amount=500}){
  const s=E.normalize(p);
  let alt=choice?.alt;
+ let guide=null;
+ if(dual){
+  // Neither original actions nor original hidden hands enter either search.
+  const result=E.run({p,amount,seed:seed+972449,method:'sim'});
+  const rows=result.rows.map(row=>({m:row.m,v:row.ys.reduce((a,b)=>a+b,0),w:row.ys.filter(y=>y>0).length}))
+   .sort((a,b)=>b.v-a.v||b.w-a.w);
+  const sim=rows[0].m,other=x=>x&&E.key(x)!==E.key(m);
+  alt=other(rl)?rl:other(sim)?sim:alt||rows.find(x=>other(x.m))?.m;
+  guide={sim,rl,amount,count:rows.length,truncated:result.truncated};
+ }
  if(!alt){
   // If the server is unavailable choose a comparison on a pilot sample,
   // then evaluate it on a separate set of deals.
@@ -95,7 +106,10 @@ function postSamples(E,{p,m,seed,choice,n=512}){
   const sum=row=>row.ys.reduce((s,x)=>s+x,0);
   alt=pilot.sort((a,b)=>sum(b)-sum(a))[0].m;
  }
- const [a,b]=E.playSamples(s,[m,alt],n,seed+312379,()=>{},true).rows;
+ const moves=[m,alt];
+ if(guide)for(const z of [guide.rl,guide.sim])if(z&&!moves.some(a=>E.key(a)===E.key(z)))moves.push(z);
+ const results=E.playSamples(s,moves,n,seed+312379,()=>{},true).rows;
+ const [a,b]=results;
  function info(row){
   const values=row.ys;
   const out={ev:values.reduce((s,x)=>s+x,0)/n,win:values.filter(x=>x>0).length/n,
@@ -106,6 +120,7 @@ function postSamples(E,{p,m,seed,choice,n=512}){
  }
  const delta=b.ys.map((x,i)=>x-a.ys[i]),diff=delta.reduce((s,x)=>s+x,0)/n;
  const half=1.96*Math.sqrt(delta.reduce((s,x)=>s+(x-diff)**2,0)/n/(n-1));
- return {method:choice?'ai':'rules',agree:choice?.agree,alt,mine:info(a),other:info(b),diff,half,n,
+ if(guide)guide.metrics=results.map(row=>({key:E.key(row.m),...info(row)}));
+ return {method:(dual?rl:choice)?'ai':'rules',agree:dual?!!rl&&E.key(rl)===E.key(m):choice?.agree,alt,mine:info(a),other:info(b),diff,half,n,...(guide?{guide}:{}),
   up:delta.filter(x=>x>0).length/n,down:delta.filter(x=>x<0).length/n,same:delta.filter(x=>!x).length/n};
 }
