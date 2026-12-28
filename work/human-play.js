@@ -66,6 +66,7 @@ function humanStatus(){
 function humanControls(){
  if(fieldBranch)return btn('field:back','回错题本','','btn mini');
  if(matchLost)return '';
- if(game.book)return btn('match:random','随机实战','','btn mini')+btn('match:pickHuman','选牌谱','book','btn mini hb-open');
- return btn('match:human','真人同牌','book','btn mini hb-open')+btn('match:new','新开一场','dice','btn mini');
+ const practice=btn('topic:home','真人专项','target','btn mini hb-open');
+ if(game.book)return btn('match:random','随机实战','','btn mini')+btn('match:pickHuman','选牌谱','book','btn mini hb-open')+practice;
+ return btn('match:human','真人同牌','book','btn mini hb-open')+practice+btn('match:new','新开一场','dice','btn mini');
 }

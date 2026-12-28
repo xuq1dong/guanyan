@@ -69,7 +69,16 @@ function applyMatch(entry,source){
   drawMatch();queueBot();return;
  }
  saveMatch();archiveMatch(game);
- if(game.board.turn===-1)fieldQueue(Match.snapshot(game));
+ // Only the live transition opens a review. Loading a finished game, closing
+ // the review, or returning from a different table must leave settlement usable.
+ if(game.board.turn===-1&&!matchLost){
+  const data=Match.snapshot(game);
+  try{return openPost(data)}
+  catch{
+   stopPost();nav();fieldQueue(data);
+   toast('自动复盘未能打开，可在结算页重试逐手复盘');
+  }
+ }
  drawMatch();queueBot();
 }
 async function queueBot(){

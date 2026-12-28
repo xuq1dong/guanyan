@@ -55,7 +55,8 @@ const url='http://127.0.0.1:18765/#play';
  const move=Match.rule(watch),h=E.order(watch.board.h[0],watch.L);
  for(const c of move[3]){const i=h.indexOf(c);h[i]=-1;await cards.nth(i).tap()}
  await tap('play');await p.waitForSelector('#mActions.solo');
- await p.waitForSelector('.m-end',{timeout:24000});
+ await p.waitForSelector('.pr-settlement',{timeout:24000});
+ await p.locator('[data-a="post:back"]').tap();await p.waitForSelector('.m-end');
  const finished=await save();assert.deepEqual(finished.rule,[]);assert(Match.outcome(Match.resume(finished)));
  await p.setViewportSize({width:1366,height:768});await fit();await shot('watch');
  await tap('new');await p.selectOption('#mFirst','0');await tap('deal');

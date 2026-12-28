@@ -4,6 +4,7 @@ function downloadBackup(){
  data.journal=getJournal();
  data.completed=archivedDeals();
  data.field=fieldRead();
+ data.topics=topicRead();
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download=data.title+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
@@ -52,6 +53,10 @@ let pendingBackup=null;
 function previewBackup(data){
  const v=mergedBackup(data),deals=mergeDeals(data.completed??[]);pendingBackup=data;
  const field=mergeField(data.field);
+ if(data.topics!=null){
+  topicValidate(data.topics);
+  if(Object.keys(data.topics).length)v.summary+='，合并真人专项进度并保留本机同题记录';
+ }
  if(field.added)v.summary+='，另有 '+field.added+' 副实战训练记录';
  if(field.omitted)v.summary+='。实战训练记录仅保留最近 '+fieldCap+' 副，略去 '+field.omitted+' 副';
  if(deals.added)v.summary+='，另有 '+deals.added+' 副已完成实战';
@@ -69,6 +74,7 @@ function restoreBackup(){
   writes.push(['journal3',v.journal.items]);
   if(pendingBackup.completed)writes.push(['post1',mergeDeals(pendingBackup.completed).items]);
   if(pendingBackup.field)writes.push(['field1',mergeField(pendingBackup.field).items]);
+  if(pendingBackup.topics!=null)writes.push(['topic1',topicMerge(pendingBackup.topics)]);
   if(v.draft)writes.push(['tally2',v.draft]);
   for(const [k,val] of writes){
    const key='gy1.'+k;

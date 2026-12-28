@@ -69,6 +69,18 @@ function closePost(){
  stopPost();closeModal();nav();drawMatch();window.scrollTo(0,0);queueBot();
  fieldQueue();
 }
+function currentReview(){
+ return post&&!post.demo&&!matchLost&&game?.board.turn===-1&&postKey(post.data)===postKey(Match.snapshot(game));
+}
+function postSettlement(){
+ if(!currentReview())return '';
+ const out=Match.outcome(game),book=game.book,s=book?null:Series.ledger(game);
+ const next=book?'再抽一副':s.won!==null?'再开一场':'下一副 · 打 '+E.face(s.levels[s.bank]);
+ const title=book?'同牌 #'+book.id+' · '+sideName(out.score<0)+'拿头游':seriesHeadline(out);
+ const order=out.order.map((p,i)=>seat[p]+matchNames[i]).join(' · ');
+ return `<div class="pr-settlement"><div><b>本副结束　${title}</b><span>${order}${out.unranked.length?' · 其余不排名':''}</span></div>
+  ${btn('post:continue',next,'arrow','primary mini')}</div>`;
+}
 function openPost(data,demo=false){
  stopFieldJob();
  const match=Match.resume(data),key=postKey(data),list=postMemory.get(key)||PostEngine.timeline(data);
@@ -200,6 +212,11 @@ function postClick(action,arg){
  if(action==='current'&&game?.board.turn===-1){openPost(Match.snapshot(game));return}
  if(!post)return;
  switch(action){
+ case 'continue':{
+  if(!currentReview())return toast('实战已更新，请返回牌桌查看');
+  const next=game.book?'nextHuman':Series.ledger(game).won!==null?'new':'next';
+  closePost();matchClick(next);return;
+ }
  case 'back':closePost();break;
  case 'jump':postSelect(Number(arg));break;
  case 'key':{

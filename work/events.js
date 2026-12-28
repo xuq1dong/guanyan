@@ -53,6 +53,8 @@ function pin(m){
  solve();
 }
 function click(a,k,n,b){
+ if(a==='topic')return topicClick(k,b.dataset.a.split(':')[2]);
+ if(topicLive&&a==='mode')topicLeave(false);
  if(a==='field')return fieldClick(k,...b.dataset.a.split(':').slice(2));
  if(a==='post')return postClick(k,b.dataset.a.split(':')[2]);
  if(a==='mode'&&k==='play'&&post)return closePost();

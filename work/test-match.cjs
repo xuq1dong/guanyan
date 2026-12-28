@@ -24,7 +24,7 @@ const url='http://127.0.0.1:18765/';
  const screen=name=>page.screenshot({path:__dirname+'/play-'+name+'.png'});
  const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
  const hand=page.locator('#mCards button'),selected=page.locator('#mCards .picked');
- const ready=async()=>page.waitForFunction(()=>document.querySelector('.m-turn.on,.m-end'),{},{timeout:35000});
+ const ready=async()=>page.waitForFunction(()=>document.querySelector('.m-turn.on,.m-end,.pr-settlement'),{},{timeout:35000});
  const level={seed:444,L:4,bank:1,first:0};
  const put=async g=>{await page.evaluate(x=>localStorage.setItem('gy1.match1',JSON.stringify(x)),Match.snapshot(g));await page.reload();await page.waitForSelector('#arena:visible')};
  await page.goto(url);await page.waitForSelector('.sim-advice');
@@ -78,6 +78,8 @@ const url='http://127.0.0.1:18765/';
  }
  const finished=await saved(),final=Match.resume(finished),result=Match.outcome(final);
  assert(result&&passed);assert.equal(finished.rule.length,0);
+ await page.waitForSelector('.pr-settlement');assert(page.url().endsWith('#review'));
+ await page.locator('[data-a="post:back"]').click();
  await screen('end');await page.reload();await page.waitForSelector('.m-end');assert.deepEqual(await saved(),finished);
  console.log('Full game',finished.log.length,'actions',decisions-1,'human decisions, score',result.score,'order',result.order);
  await page.locator('[data-a="post:current"]').click();

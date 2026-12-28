@@ -39,7 +39,8 @@ function play(g){while(g.board.turn!==-1)Match.step(g,Match.rule(g));return g}
  await click('ledger');await shot('ledger1');await page.keyboard.press('Escape');
  await click('new');assert.match(await page.locator('#dialog').innerText(),/重置双方/);
  await page.keyboard.press('Escape');assert.deepEqual(await saved(),initial);
- await click('next');await page.waitForSelector('.s-tribute');const pending=await saved();
+ await page.locator('[data-a="post:current"]').click();
+ await page.locator('[data-a="post:continue"]').click();await page.waitForSelector('.s-tribute');const pending=await saved();
  assert.equal(pending.v,2);assert.equal(pending.L,3);assert.equal(pending.bank,1);
  assert.deepEqual(pending.series.orders,[Match.outcome(original).order]);
  await page.reload();await page.waitForSelector('.s-tribute');assert.deepEqual(await saved(),pending);

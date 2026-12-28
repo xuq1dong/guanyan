@@ -11,6 +11,7 @@ work/ai_index.html
 !outputs/series.png
 !outputs/rack.png
 !outputs/human.png
+!outputs/topics.png
 *.pyc
 __pycache__/
 .env*

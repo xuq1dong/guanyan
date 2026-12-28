@@ -24,8 +24,8 @@ function humanWhy(p,top,m,info){
  const value=info?`<div class="hb-stat">暗牌估算 <b>${postDiff(info.ev)}</b> 级 · 我方头游 ${pct(info.win)}</div>`:'';
  return '<p>'+parts.join('')+'</p>'+value;
 }
-function humanPanel(x){
- const r=x.answer,o=x.original,q=post.match.book,forced=x.legal===1,guide=r?.guide;
+function humanPanel(x,practice=null){
+ const r=x.answer,o=x.original,q=practice||post.match.book,forced=x.legal===1,guide=r?.guide;
  const rl=forced?x.m:guide?.rl||x.rl,sim=forced?x.m:guide?.sim;
  const cards=(title,m,source=false)=>{
   const separate=source&&!o?.aligned;
@@ -43,11 +43,11 @@ function humanPanel(x){
     ${humanWhy(p,top,m,metric)}${fixed}
     ${separate?`<details><summary>看原谱手牌与桌面</summary><p>原手牌　${faces(E.order(p.h[0],p.L),p.L)}</p><p>桌面　${top?faces(top.c,p.L):'自由领出'}</p><p>四家余牌　${p.n.join(' / ')}</p></details>`:''}`:`<p>${fallback}</p>`}</article>`;
  };
- const split=post.match.split,diverged=split!=null&&x.t>split;
+ const split=practice?null:post.match.split,diverged=split!=null&&x.t>split;
  const label=diverged?'你和原谱在第 '+(split+1)+' 步分岔。真人栏仅列原谱中这个座位的第 '+(x.i+1)+' 手，桌面和手牌可能不同，不参与比较。两个 AI 都按你实际打到的局面分析。':
   x.t===split?'这是与原谱分岔的第一手。四种选择基于同一局面。':'此时仍与原谱同步，真人的选择只供对照。';
- return `<section class="hb-compare"><div class="hb-caption"><h3>同牌对照 · #${q.id} · 座位 ${q.chair+1}</h3>${btn('post:source','看真人全程','book','link small')}</div>
-  <div class="hb-path ${diverged?'apart':''}">${label}</div>
+ return `<section class="hb-compare"><div class="hb-caption"><h3>同牌对照 · #${q.id} · 座位 ${q.chair+1}</h3>${practice?'原谱第 '+(x.t+1)+' 步':btn('post:source','看真人全程','book','link small')}</div>
+  <div class="hb-path ${diverged?'apart':''}">${practice?'同一局面，真人选择仅供参照。两个 AI 只看你的手牌和之前的公开动作。':label}</div>
   <div class="hb-grid">${cards('你的选择',x.m)}${cards('真人原谱',o?.m,true)}${cards('guandan-rl',rl)}${cards('掼研模拟',sim)}</div>
   <p class="hb-note">${forced?'只有一种合法选择，无须运行模型。':guide?'掼研初选 '+guide.count+' 个候选，每个模拟 '+guide.amount+' 次。再用 '+r.n+' 组新暗牌对照，统一由掼研规则续打。':'先还原出牌，再独立计算两个 AI 的建议。'}${guide?.audit?' 原底牌精算假设此后四家明牌最优应对。':''} 解释依据牌面后果，无法得知真人或模型的真实想法。</p></section>`;
 }
