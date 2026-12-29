@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {E,Match}=require('./match-audit.cjs'),fs=require('fs');
 const url='http://127.0.0.1:18765/';
@@ -76,7 +77,7 @@ function gameData(seed,L){
  assert.equal(await page.locator('.pr-row').count(),turns.length);await click('back');await page.waitForSelector('#mCards');
  assert.deepEqual(await saved(),newer);
  await page.goto(url+'#review');await page.waitForSelector('#prList');
- await page.locator('[data-a="mode:solver"]').click();await page.waitForSelector('.sim-advice');
+ await chooseMode(page,'solver');await page.waitForSelector('.sim-advice');
  await page.locator('[data-a="library"]').click();const dl=page.waitForEvent('download');await page.locator('[data-a="backup"]').click();
  const raw=JSON.parse(fs.readFileSync(await (await dl).path(),'utf8'));assert.deepEqual(raw.completed[0].data,data);
  assert.deepEqual(errors,[]);console.log('Completed-deal review and archive OK');

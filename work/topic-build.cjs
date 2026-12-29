@@ -99,4 +99,4 @@ async function audit(){
  }finally{ai?.end()}
 }
 if(require.main===module)(process.argv[2]==='--build'?build():audit()).catch(e=>{console.error(e);process.exitCode=1});
-module.exports=api;
+module.exports={...api,oracle};

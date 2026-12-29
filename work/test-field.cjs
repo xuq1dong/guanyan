@@ -87,8 +87,9 @@ function snap(seed){
  await click('post:back');await click('match:new');await click('match:deal');await page.waitForSelector('#mCards');
  const real=await saved('match1'),archive=await saved('post1');
  assert.equal(real.log.length,0);
- await click('mode:train');await click('mistakes');await click('field:book:1');
+ await click('hub:home');await click('go:mistakes');await click('field:book:1');
  await click('field:branch:'+id);
+ assert.equal(await page.locator('#workspace:visible, #home:visible').count(),0);
  const start=Match.create(spot.data);
  for(const row of spot.data.log.slice(0,spot.t))Match.step(start,row);
  assert.deepEqual(await page.evaluate(()=>game.board),JSON.parse(JSON.stringify(start.board)));

@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {E,Match,rankKey}=require('./match-audit.cjs');
 const url='http://127.0.0.1:18765/#play';
@@ -14,8 +15,8 @@ const url='http://127.0.0.1:18765/#play';
  const shot=k=>p.screenshot({path:__dirname+'/play-check-'+k+'.png'});
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'screen wider than viewport');
  await p.goto(url);await p.waitForSelector('#mCards button');
- await p.locator('[data-a="mode:solver"]').tap();await p.waitForSelector('.sim-advice');
- await p.locator('[data-a="mode:play"]').tap();await p.waitForSelector('#mCards button');
+ await chooseMode(p,'solver',true);await p.waitForSelector('.sim-advice');
+ await chooseMode(p,'play',true);await p.waitForSelector('#mCards button');
  const cards=p.locator('#mCards button');
  await cards.first().tap();assert.equal(await p.locator('.picked').count(),1);
  await cards.first().tap();assert.equal(await p.locator('.picked').count(),0);

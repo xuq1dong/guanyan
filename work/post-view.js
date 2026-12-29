@@ -207,7 +207,7 @@ function postMount(){
  const g=post.match,end=Match.outcome(g);
  $('arena').innerHTML=`<div id="post">
  <div class="pr-heading"><div class="inline"><h1>${post.demo?'示例复盘':'逐手复盘'}</h1><span>打 ${E.face(g.L)}　·　${g.bank?'对方':'我方'}打级　·　我方 ${signed(end.score,0)} 级</span></div>
- <div class="field-tools">${post.demo?'':'<div id="prField"></div>'+btn('journal','训练档案','chart','btn mini')}${btn('post:back','返回牌桌','','btn mini')}</div></div>
+ <div class="field-tools">${post.demo?'':'<div id="prField"></div>'+btn('journal','训练档案','chart','btn mini')}${btn('post:back',matchBack==='#home'?'返回首页':'返回牌桌','','btn mini')}</div></div>
  ${postSettlement()}<div id="prSummary"></div>
  <div class="pr-columns"><aside class="pr-sidebar"><div class="pr-listhead"><b>我的每一步</b><span id="prRatio"></span></div>
  <div id="prList"></div></aside><article id="prDetail"></article></div>

@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('fs');
 const url='http://127.0.0.1:18765/';
@@ -14,7 +15,7 @@ try{
  const click=a=>loc(a).first().click(), wait=async s=>await page.waitForSelector(s),text=async s=>await page.locator(s).first().innerText();
  const waitR=async()=>await wait('.gridrow.sel'),shot=async name=>await page.screenshot({path:__dirname+'/ai-'+name+'.png',fullPage:true});
  const size=async (width,height=814)=>{await page.setViewportSize({width,height});await page.waitForTimeout(100);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width)};
- await page.goto(url);await waitR();
+ await page.goto(url+"#solver");await waitR();
  await shot('home');assert.equal(requests.length,0);assert.equal(await page.inputValue('#engine'),'sim');assert.match(await text('.sim-advice'),/guandan-rl/);
  await click('tryModel');await wait('.enginebadge');assert.match(await text('.meta'),/仅网络估值/);
  await shot('desk');console.log((await text('#right')).slice(0,300));assert.equal(await text('.enginebadge'),'guandan-rl');
@@ -23,7 +24,7 @@ try{
  assert.match(await text('.sel'),/对 A/);await click('simulate');await waitR();
  assert.match(await text('.meta'),/500/);await click('trace');await click('close');
  await page.selectOption('#engine','rl');await waitR();assert.equal(await text('.enginebadge'),'guandan-rl');
- await click('mode:train');await wait('.group');await click('drills');await click('practice:0');await wait('.group');
+ await chooseMode(page,'train');await wait('.group');await click('drills');await click('practice:0');await wait('.group');
  assert(!await page.locator('.banner').count());
  await shot('train');await click('history');await wait('.logrow');await shot('history');await click('close');
  await click('answer:0');await waitR();
@@ -43,8 +44,8 @@ try{
  const n=requests.length;
  await click('examples');await click('case:1');await waitR();
  assert.match(await text('.meta'),/穷举/);await shot('exact');await click('trace');await wait('.logrow');await click('close');
- await click('mode:train');await wait('.group');await click('answer:0');await waitR();assert.match(await text('.meta'),/穷举/);assert.equal(n,requests.length);
- await click('mode:solver');await waitR();await click('examples');await click('case:0');await waitR();
+ await chooseMode(page,'train');await wait('.group');await click('answer:0');await waitR();assert.match(await text('.meta'),/穷举/);assert.equal(n,requests.length);
+ await chooseMode(page,'solver');await waitR();await click('examples');await click('case:0');await waitR();
  await click('edit:4');await page.selectOption('#editBank','1');await click('apply');await waitR();await click('tryModel');await wait('.enginebadge');assert.equal(requests.at(-1).bank,1);
  console.log('Solver, training, history, pins, storage, bank and exact routing passed.');
  await click('new');for(const c of [0,2,11,11,42])await click('add:'+c);
@@ -55,14 +56,14 @@ try{
  await click('tryModel');await wait('.enginebadge');
  console.log('constrained',(await text('#right')).slice(0,230));assert.match(await text('.meta'),/48 副/);
  await click('edit:1');await page.fill('#leftnum','7');await click('apply');await waitR();assert.match(await text('.sim-advice'),/录入完整牌谱/);
- await click('mode:arrange');await wait('.group');await page.selectOption('#style','power');await wait('.group');await click('group:0');await waitR();
+ await chooseMode(page,'arrange');await wait('.group');await page.selectOption('#style','power');await wait('.group');await click('group:0');await waitR();
  console.log('27 cards',(await text('.meta')).slice(0,120));
- await click('mode:train');await wait('.group');
+ await chooseMode(page,'train');await wait('.group');
  if(await loc('allOptions').count()){
   await click('allOptions');assert((await page.locator('.group').count())>12);
  }
  await click('answer:0');await waitR();assert.equal(await text('.enginebadge'),'guandan-rl');
- await click('mode:solver');await waitR();
+ await chooseMode(page,'solver');await waitR();
  await click('examples');await click('case:0');await waitR();
  await page.route('**/api/analyze',route=>route.abort());await click('tryModel');await waitR();assert.match(await text('.fallback'),/掼研模拟/);await shot('fallback');
  await page.unroute('**/api/analyze');await click('analyze');await waitR();await wait('.enginebadge');
@@ -70,7 +71,7 @@ try{
   await size(w);if([390,961,320].includes(w))await shot('view'+w);
  }
  await size(390);await click('edit:4');await shot('editor');await click('close');
- await click('mode:train');await wait('.group');await click('drills');await click('practice:23');await wait('.group');await shot('drillMobile');
+ await chooseMode(page,'train');await wait('.group');await click('drills');await click('practice:23');await wait('.group');await shot('drillMobile');
  assert(!errors.length,errors.join(';'));
  console.log('Fallback, arrangement and width checks passed.');
 }finally{await browser.close()}

@@ -1,10 +1,12 @@
 function topicMenu(){
  const size=load('topicLength',10);
  const tiles=Object.entries(topicKinds).map(([k,[title,desc,icon]],i)=>{
+  const stage=topicStageFor(k);
+  if(topicStage!=='all'&&stage!==topicStage)return '';
   const b=topicState[k],run=b?.run,n=Object.keys(b?.history||{}).length,redo=topicPending(k).length;
   const active=run&&run.at<run.ids.length;
   return `<section class="tp-tile tp-${k}">
-  <div class="between"><span class="tp-icon">${ic(icon)}</span><small>专项 0${i+1}　/　100 题</small></div>
+  <div class="between"><span class="tp-icon">${ic(icon)}</span><small>${topicStages[stage]}　/　100 题</small></div>
   <h2>${title}</h2><p>${desc}</p>
   <div class="tp-meter"><i style="width:${n}%"></i></div>
   <div class="between tp-fine"><span>已练 ${n} / 100</span>${redo?btn('topic:redo:'+k,'对照重练 · '+redo,'repeat','link small'):''}</div>
@@ -13,23 +15,26 @@ function topicMenu(){
   ${run&&!active?btn('topic:resume:'+k,'上组小结','chart','btn'):''}</div></section>`;
  }).join('');
  $('topics').innerHTML=`<div class="between tp-heading"><div><h1>真人牌局专项训练</h1>
- <p>400 副真人牌局，每副只练一个决策。先出牌，再看真人和两套 AI 的选择。</p></div>
+ <p>800 副真人牌局，每副只练一个决策。先出牌，再看真人和两套 AI 的选择。</p></div>
  <div class="row"><label>每组 ${select('topicLength',topicCounts.map(x=>[x,x+' 题']),size,'每组题数')}</label>
- ${btn('topic:leave',topicBack==='#play'||topicBack==='#human'?'回到牌桌':'返回训练','','btn')}</div></div>
+ ${btn('topic:leave',topicBack==='#play'||topicBack==='#human'?'回到牌桌':topicBack==='#home'?'返回首页':'返回训练','','btn')}</div></div>
+ <div class="ph-stages">${Object.entries(topicStages).map(([key,label])=>btn('topic:stage:'+key,label+' '+Object.keys(topicKinds).filter(k=>key==='all'||topicStageFor(k)===key).length*100,'','ph-stage','aria-pressed="'+(topicStage===key)+'"')).join('')}</div>
  <div class="tp-tiles">${tiles}</div>
- <div class="tp-fine tp-bottom">${ic('safe')} 未练题优先，同组不重复。原底牌精算只用于事后对照，和最优有差距的题可再次盲练。${btn('topic:help','选题和评分说明','info','link small')}</div>
+ <div class="tp-fine tp-bottom">${ic('safe')} 未练题优先，同组不重复。起手和中盘按暗牌模拟复核，残局另有原底牌精算。${btn('topic:help','选题和评分说明','info','link small')}</div>
  <div class="tp-fine">牌谱改编自 CardKS / KSCB · Lin 等 · CC BY-NC 4.0</div>`;
 }
 function topicHelp(){
  modal('真人专项如何选题',`<article>
- <h3>先按当时能看到的信息出牌</h3><p>从 11,925 副可唯一还原的牌谱里选出 400 副，全桌共余 8 至 17 张，每副只取一手。每组优先抽未做题，进度保存在浏览器，导出训练备份可一并带走。</p>
- <h3>四类题怎么选</h3><p>人机分歧要求两个 AI 首选同组，真人选择不同组，单换花色不算分歧。炸弹时机要求能用炸弹或同花顺压住对手。对家配合包括决定是否压对家，以及对家剩一两张时怎样送走。关键级差要求有普通出法与明牌最优相差 2 或 3 级。</p>
+ <h3>先按当时能看到的信息出牌</h3><p>从 11,925 副可唯一还原的牌谱里选出 800 副，每副只取一手。每组优先抽未做题，进度保存在浏览器，导出训练备份可一并带走。</p>
+ <h3>起手和中盘</h3><p>起手保留自己的 27 张牌，练首出或第一圈跟牌。中盘全桌剩 40 至 72 张，四家都在场，从第 4 圈起取题。对家信号只分析公开动作的后果，无法确定对家的真实意图。</p>
+ <p>可以换理牌方案、点组选中或逐张选牌。guandan-rl 与掼研分别独立选牌。只有两个 AI 的首选同组、你的选择不同组，而且复核净差超过 0.1 级和抽样误差，才会自动列入建议重练。还可以自己选择加入或移出。</p>
+ <h3>四类残局</h3><p>全桌共余 8 至 17 张。人机分歧要求两个 AI 首选同组，真人选择不同组，单换花色不算分歧。炸弹时机要求能用炸弹或同花顺压住对手。对家配合包括决定是否压对家，以及对家剩一两张时怎样送走。关键级差要求有普通出法与明牌最优相差 2 或 3 级。</p>
  <h3>暗牌与明牌分开看</h3><p>guandan-rl 1.16.2 和掼研模拟分别用自己的手牌与当时的公开信息选牌。两个推荐和模拟数据已提前算好，可断网查看。暗牌收益按同样的 512 组随机分牌比较，未按过牌推测牌力。</p>
- <p>揭牌后按原底牌计算双方都最优应对时的单副净升级。比如从我方升 1 级变成对方升 1 级，净差为 2 级。小结记录原底牌下的差距，供你重练。即便两套 AI 都选了另一手，也不会据此判错或写进实战错题本。</p></article>`,btn('close','知道了','','primary'),'bigger');
+ <p>残局揭牌后按原底牌计算双方都最优应对时的单副净升级。比如从我方升 1 级变成对方升 1 级，净差为 2 级。小结记录原底牌下的差距，供你重练。即便两套 AI 都选了另一手，也不会据此判错或写进实战错题本。</p></article>`,btn('close','知道了','','primary'),'bigger');
 }
 function topicHeading(title,detail){
  return `<div class="between tp-heading"><div class="row"><h1>${title}</h1><span class="tp-fine">${detail}</span></div>
- ${btn('topic:home','全部专项','layers','btn mini')}</div>`;
+ ${btn('topic:home','返回专项','layers','btn mini')}</div>`;
 }
 function topicTable(x){
  const {p,g,top}=x,L=p.L;
@@ -38,7 +43,7 @@ function topicTable(x){
  const desk=top?`<span class="onboard ${top.c.length>=4?'many':''}">${cards(top.c,'',L)}</span><b class="tag">${seat[p.owner]}出${E.name(top)}</b>`:
  `<span class="lead">${ic('play')}</span><b class="tag">${g.wind?'我借风领出':'我自由领出'}</b>`;
  return `<div class="felt"><div class="oval"></div><div class="tabletop"><span class="level">打 <strong>${E.face(L)}</strong></span>
- ${btn('topic:past','公开牌谱','book','btn mini')}</div>${seats}<div class="pot">${desk}</div>
+ ${g.events.length?btn('topic:past','公开牌谱','book','btn mini'):'<span class="ph-first">本副首出</span>'}</div>${seats}<div class="pot">${desk}</div>
  <div class="turn">第 ${g.trick} 圈 · ${sideName(p.bank)}打级</div></div>`;
 }
 function topicPast(){
@@ -47,6 +52,7 @@ function topicPast(){
  $('dialog').querySelector('.content').scrollTop=99999;
 }
 function topicDraw(){
+ if(isPhase(topicKind))return phaseDraw();
  const x=topicItem,{p,ref,i}=x,r=topicState[topicKind].run,picked=r.done[i];
  const show=picked!==undefined,L=p.L;
  const title=topicHeading(topicKinds[topicKind][0],'第 '+(i+1)+' / '+r.ids.length+' 题　·　#'+ref[0]+'　座位 '+(ref[1]+1));
@@ -155,6 +161,7 @@ function topicTrace(){
  ${topicPair(x,r.done[x.i]).map(path).join('')}</article>`,btn('close','回到对照','','primary'),'bigger');
 }
 function topicReport(){
+ if(isPhase(topicKind))return phaseReport();
  const k=topicKind,{ids,done}=topicState[k].run;
  let equal=0,human=0,rl=0,sim=0;
  const rows=ids.map((id,i)=>{

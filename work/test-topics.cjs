@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const assert=require('node:assert/strict'),{chromium}=require('playwright'),fs=require('node:fs');
 const url='http://127.0.0.1:18765/';
 (async()=>{
@@ -17,7 +18,7 @@ const url='http://127.0.0.1:18765/';
  async function sizes(){for(const width of [1100,870,651,390,320,1320]){await p.setViewportSize({width,height:860});await fit()}}
  const saved=k=>p.evaluate(k=>load(k,null),k),shot=key=>p.screenshot({path:__dirname+'/topic-'+key+'.png',fullPage:true});
  await p.goto(url+'#topics');await p.waitForSelector('.tp-tile');
- assert.equal(await p.locator('.tp-tile').count(),4);await sizes();await shot('home');
+ assert.equal(await p.locator('.tp-tile').count(),8);await sizes();await shot('home');
  await click('topic:help');await fit();await click('close');
  await p.selectOption('#topicLength','20');await click('topic:start:bomb');
  await p.waitForSelector('#topicHand');await sizes();await shot('blind');
@@ -48,7 +49,7 @@ const url='http://127.0.0.1:18765/';
  await click('topic:home');
  const all=await p.evaluate(()=>{
   let total=0,options=0;
-  for(const [k,rows] of Object.entries(topicBank))for(const ref of rows){
+  for(const [k,rows] of Object.entries(topicBank))if(!isPhase(k))for(const ref of rows){
    topicKind=k;const x={...topicSpot(ref),ref,i:0};
    topicState[k]={history:{},run:{at:0,ids:[ref[0]],done:[]}};
    for(let j=0;j<x.moves.length;j++){
@@ -78,13 +79,13 @@ const url='http://127.0.0.1:18765/';
  const state=await saved('topic1');assert.equal(state.bomb.run.ids.length,20);
  assert.deepEqual(traffic,[]);
  await click('topic:leave');await p.waitForSelector('#title');
- await click('mode:train');await click('topic:home');await click('topic:leave');
+ await chooseMode(p,'train');await click('topic:home');await click('topic:leave');
  const dl=p.waitForEvent('download');await click('library');await click('backup');
  const file=JSON.parse(fs.readFileSync(await (await dl).path(),'utf8'));assert.deepEqual(file.topics,state);
  await p.evaluate(()=>localStorage.removeItem('gy1.topic1'));
  await p.setInputFiles('#file',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
  await click('restoreBackup');await p.waitForSelector('[data-a="backup"]');assert.deepEqual(await saved('topic1'),state);await click('close');
- await click('mode:play');const g=await saved('match1');await click('topic:home');await click('topic:leave');
+ await chooseMode(p,'play');const g=await saved('match1');await click('topic:home');await click('topic:leave');
  await p.waitForSelector('#arena:visible');assert.deepEqual(await saved('match1'),g);assert.deepEqual(bad,[]);
  console.log('Topics offline, layout, selection, history, queue, reports, merge, and match return OK');
  }finally{await browser.close()}

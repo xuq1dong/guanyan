@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 const host='http://127.0.0.1:18765';
 const read=n=>fs.readFileSync(__dirname+'/'+n,'utf8');
@@ -51,11 +52,11 @@ const q=JSON.parse(read('paired0.jsonl').split('\n')[0]);
  await click('answer:0');await wait('.enginebadge');assert.equal((await journal()).length,10);
  await click('journal');await click('journal:30');await page.locator('.jrecent').first().click();await wait('.group');
  await page.setViewportSize({width:1366,height:900});
- await page.goto(host);await wait('.sim-advice');await click('examples');await click('case:2');await wait('.sim-advice');await click('guide');
+ await page.goto(host+'/#solver');await page.reload();await wait('.sim-advice');await click('examples');await click('case:2');await wait('.sim-advice');await click('guide');
  assert.match(await text('.guide-lead'),/对家/);
  await shot('partner');await click('close');
  await click('examples');await click('depthDemo');await wait('.deep-numbers');await click('close');
- await click('mode:arrange');await click('arrangeDepth');await wait('.deep-numbers');await click('close');
+ await chooseMode(page,'arrange');await click('arrangeDepth');await wait('.deep-numbers');await click('close');
  await page.goto(decisionLink(q,q.played[0].trace,0));await wait('.group');await click('use');await wait('.enginebadge');
  await wait('[data-a="depth"]');await shot('start');await click('depth');await click('deepRun:2000');await wait('#progress');
  await click('cancel');await wait('[data-a="depth"]');await click('depth');await click('deepRun:100');

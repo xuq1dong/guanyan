@@ -32,8 +32,8 @@ function help(){
  <p><b>明牌精算</b>　当四家手牌全部录入且共剩不超过 18 张时，采用双方最优应对搜索。如果访问超过 38 万个节点，自动切到模拟并标明。得分只看这一副的净升级，不含过 A、进贡或后续牌局。</p>
  <p><b>暗牌／明牌模拟</b>　暗牌从余池均匀随机分配，不根据历史过牌反推牌力。后续动作通过手牌长度、拆牌代价、炸弹、对家牌权、对手余牌等规则评分。模拟使用掼研原有规则。比较时请关注误差和样本走法。</p>
  <h3>4　理牌与训练</h3>
- <p>打开「决策训练 → 训练档案」，查看不同时段各场景的待复盘比例，选十副不同的牌练习。AI 分歧不一定代表失误。备份包含档案记录。</p>
- <p>起手理牌会搜索 27 张牌的组合。手数优先减少组合数，保炸优先给每个炸弹折算 1.3 手的额外奖励。决策训练可沿用当前牌局，也可从「同牌训练」选取带公开历史的 200 道残局或随机生成新题。修改题目的牌局条件会移除原牌谱。首次答题按所选引擎记录，切换引擎对照不会重复判分。待复盘标记代表与 AI 首选不同或模拟差异超过误差，并不代表一定打错。错题与保存的牌谱存在当前浏览器。</p>
+ <p>打开「复盘 → 训练档案」，查看不同时段各场景的待复盘比例，选十副不同的牌练习。AI 分歧不一定代表失误。备份包含档案记录。</p>
+ <p>起手理牌会搜索 27 张牌的组合。手数优先减少组合数，保炸优先给每个炸弹折算 1.3 手的额外奖励。决策训练可沿用当前牌局，也可从「训练 → 经典残局」选取带公开历史的 200 道残局或随机生成新题。修改题目的牌局条件会移除原牌谱。首次答题按所选引擎记录，切换引擎对照不会重复判分。待复盘标记代表与 AI 首选不同或模拟差异超过误差，并不代表一定打错。错题与保存的牌谱存在当前浏览器。</p>
  <h3>5　用同一题复盘</h3>
  <p>选择「十题小练」，按手牌张数或场景从十副牌各抽一手。退出后可再打开「十题小练」续练。从「同牌训练」按场景或题号选指定残局。点击牌桌上的「牌谱」可选之前自己的某一步重练。下一手沿原牌谱前进。回到每题的指定残局后，作答可选择「分牌对照」，比较均匀分牌和模型推测。点「揭牌精算」查看这副实际分牌中各打法的后果。牌谱回练不会覆盖指定残局的练习进度。</p>
  <p class="small">规则参考 <a href="https://gd.lingti.com/rules/jingji-guandan-2022" target="_blank" rel="noopener noreferrer">《竞技掼蛋竞赛规则（试行）》转载全文</a> 第 2–5、8、9 条。演练采用两副牌，四王炸最高，同花顺高于五炸、低于六炸。</p></article>`,btn('close','知道了','','primary'),'bigger');
@@ -53,6 +53,10 @@ function pin(m){
  solve();
 }
 function click(a,k,n,b){
+ if(a==='hub')return hubMenu(k);
+ if(a==='go')return homeGo(k);
+ if(a==='try')return homeAnswer(k);
+ if(atHome&&a==='random'){closeModal();return setPos(randomPos(),'train')}
  if(a==='topic')return topicClick(k,b.dataset.a.split(':')[2]);
  if(topicLive&&a==='mode')topicLeave(false);
  if(a==='field')return fieldClick(k,...b.dataset.a.split(':').slice(2));
@@ -221,4 +225,4 @@ $('dialog').addEventListener('click',e=>{
 let prevWidth=0;
 new ResizeObserver(([entry])=>{if(prevWidth!==entry.contentRect.width){prevWidth=entry.contentRect.width;drawHand()}}).observe($('left'));
 window.addEventListener('hashchange',openRoute);
-if(!openRoute())setPos(pos);
+if(!openRoute())homeOpen();

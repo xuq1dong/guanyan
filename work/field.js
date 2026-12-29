@@ -79,6 +79,7 @@ function fieldContinue(entry){
  const g=Match.resume({...data,log:data.log.slice(0,t),rule:data.rule.filter(i=>i<t)});
  if(g.board.turn!==0)throw Error('无法还原轮次');
  stopPost();stopMatchBot();stopFieldJob();closeModal();
+ homeHide();
  if(!matchLive){
   matchBack=location.hash;matchLive=true;
   history.replaceState(null,'','#play');

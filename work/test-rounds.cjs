@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 const host='http://127.0.0.1:18765';
 (async()=>{
@@ -11,7 +12,7 @@ const host='http://127.0.0.1:18765';
  const loc=a=>page.locator('[data-a="'+a+'"]');
  const click=a=>loc(a).first().click(),wait=s=>page.waitForSelector(s),text=async s=>page.locator(s).first().innerText();
  const shot=name=>page.screenshot({path:__dirname+'/round-'+name+'.png',fullPage:true});
- await page.goto(host);await wait('.sim-advice');await click('mode:train');await wait('.group');
+ await page.goto(host+"/#solver");await wait('.sim-advice');await chooseMode(page,'train');await wait('.group');
  await click('roundMenu');await wait('.roundtopic');await shot('menu');await click('newRound:mixed');await wait('.group');
  await click('stepRound');await wait('.group');
  assert.match(await text('.roundbar'),/1 \/ 10/);
@@ -24,7 +25,7 @@ const host='http://127.0.0.1:18765';
   await click('answer:0');await wait('.enginebadge');
   assert.equal(await page.locator('.roundmeter .ok,.roundmeter .again').count(),i+1);
   if(i===2){
-   await page.reload();await wait('.sim-advice');await click('mode:train');await wait('.group');
+   await page.goto(host+'/#solver');await page.reload();await wait('.sim-advice');await chooseMode(page,'train');await wait('.group');
    await click('roundMenu');await click('resumeRound');
   }else if(i===5){
    await click('reportRound');assert.equal(await page.locator('.attempt').count(),6);
@@ -44,7 +45,7 @@ const host='http://127.0.0.1:18765';
  assert.equal(backup.run.key,'partner');assert.equal(backup.run.done.length,1);
  const second=await browser.newPage({viewport:{width:1366,height:850}});
  second.setDefaultTimeout(7500);second.on('pageerror',err=>errors.push(err.message));
- await second.goto(host);await second.waitForSelector('.sim-advice');
+ await second.goto(host+"/#solver");await second.waitForSelector('.sim-advice');
  const press=s=>second.locator('[data-a="'+s+'"]').first().click();
  await press('library');
  const file=async x=>second.setInputFiles('#file',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(x))});
@@ -53,7 +54,7 @@ const host='http://127.0.0.1:18765';
  await press('restoreBackup');await second.waitForSelector('[data-a="backup"]');
  await file(backup);await second.waitForSelector('[data-a="restoreBackup"]');
  assert.doesNotMatch(await second.locator('#dialog').innerText(),/和一组十题小练/);
- await press('close');await press('mode:train');await second.waitForSelector('.group');
+ await press('close');await chooseMode(second,'train');await second.waitForSelector('.group');
  await press('roundMenu');await press('resumeRound');await second.waitForSelector('.roundbar');
  assert.match(await second.locator('.roundbar').innerText(),/对家出牌 · 2 \/ 10/);
  for(const selector of ['#hand','[data-a="history"]'])assert.equal(await second.locator(selector).first().textContent(),await page.locator(selector).first().textContent());

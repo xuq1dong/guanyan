@@ -67,10 +67,14 @@ function parseDecision(hash){
  return importSteps(...data,'换边复盘 · 第 '+(data[4].length+1)+' 手');
 }
 function openRoute(){
+ if(!location.hash||location.hash==='#home'){homeOpen();return true}
+ if(['#solver','#arrange','#train'].includes(location.hash)){homeWorkspace(location.hash.slice(1));return true}
+ if(atHome&&!['#journal','#mistakes'].includes(location.hash))homeHide();
+ if(/^#topics\/(start|mid|end)$/.test(location.hash)){topicEnter(false,location.hash.slice(8));return true}
  if(['#topics','#topics/run'].includes(location.hash)){topicEnter(location.hash==='#topics/run');return true}
  if(topicLive)topicLeave(false,true);
  if(location.hash==='#journal'||location.hash==='#mistakes'){
-  if(!$('left').children.length)setPos(pos,'train');
+  if(!atHome&&!$('left').children.length)setPos(pos,'train');
   if(location.hash==='#journal')openJournal();else library(true);
   return true;
  }
@@ -82,7 +86,6 @@ function openRoute(){
   if(!matchLive)enterMatch(false,slot);else if(slot!==matchSlot)switchMatch(slot);
   return true;
  }
- if(matchLive&&location.hash===''){leaveMatch();return true}
  if(location.hash.startsWith('#decision/')){
   try{
    const p=parseDecision(location.hash);

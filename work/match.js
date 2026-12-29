@@ -35,11 +35,16 @@ function loadMatch(slot=matchSlot){
 }
 function enterMatch(forReview=false,slot=load('playSlot','match1')==='human1'?'human1':'match1'){
  if(matchLive)return;
+ const preview=forReview&&atHome;
+ homeHide();
  closeModal();matchLive=true;
- matchBack=['#play','#human','#review','#review/demo'].includes(location.hash)?'':location.hash;
- matchSlot=slot;keep('playSlot',slot);
+ matchBack=preview?'#home':['#play','#human','#review','#review/demo'].includes(location.hash)?'':location.hash;
+ matchSlot=slot;
  if(location.hash!==matchRoute())history.replaceState(null,'',matchRoute());
  $('workspace').parentElement.hidden=true;$('arena').hidden=false;
+ // Opening a demo or an imported review from Home must not deal a new game.
+ if(preview&&!load(slot,null)){game=null;matchLost=false;return}
+ keep('playSlot',slot);
  loadMatch();
  if(!forReview&&game.board.turn===-1)fieldQueue(Match.snapshot(game));
  nav();drawMatch();window.scrollTo(0,0);if(!forReview)queueBot();
@@ -52,6 +57,7 @@ function leaveMatch(){
  stopMatchBot();matchLive=false;matchPicked=[];matchPaused=false;
  if(['#play','#human'].includes(location.hash))history.replaceState(null,'',matchBack||location.pathname+location.search);
  $('workspace').parentElement.hidden=false;$('arena').hidden=true;$('arena').innerHTML='';
+ if(atHome){if(resume)fieldQueue();return}
  if(!$('left').children.length)setPos(pos,'solver');
  else {nav();drawHand()}
  if(resume)fieldQueue();
@@ -82,7 +88,7 @@ function applyMatch(entry,source){
  drawMatch();queueBot();
 }
 async function queueBot(){
- if(!matchLive||post||matchBusy||matchLost||matchPaused||game.exchange?.pending||game.board.turn<=0||$('dialog').open)return;
+ if(!matchLive||post||!game||matchBusy||matchLost||matchPaused||game.exchange?.pending||game.board.turn<=0||$('dialog').open)return;
  const current=game,p=current.board.turn,start=performance.now(),job=matchBusy={ctl:new AbortController()};
  const scripted=Match.scripted(current);
  let entry=scripted;

@@ -11,7 +11,7 @@ const host='http://127.0.0.1:18765';
  const loc=a=>page.locator('[data-a="'+a+'"]');
  const click=a=>loc(a).first().click(),wait=s=>page.waitForSelector(s),text=async s=>page.locator(s).first().innerText();
  const shot=name=>page.screenshot({path:__dirname+'/record-'+name+'.png'});
- await page.goto(host);await wait('.sim-advice');
+ await page.goto(host+"/#solver");await wait('.sim-advice');
  await click('library');await click('recordWindow');await wait('.record-form');
  await page.fill('#recMoves','上家：过');assert(await loc('recordGo:train').isDisabled());
  await click('recordExample');await shot('example');console.log(await text('#recordResult'));

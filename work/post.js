@@ -66,6 +66,7 @@ function stopPost(){
  if(['#review','#review/demo'].includes(location.hash))history.replaceState(null,'',matchRoute());
 }
 function closePost(){
+ if(!game)return homeOpen();
  stopPost();closeModal();nav();drawMatch();window.scrollTo(0,0);queueBot();
  fieldQueue();
 }
@@ -207,7 +208,8 @@ function postClick(action,arg){
  if(action==='demo'){postWelcome(true);return}
  if(action==='archive'){postArchive();return}
  if(action==='open'){
-  const item=archivedDeals()[Number(arg)];if(item)openPost(item.data);return;
+  const item=archivedDeals()[Number(arg)];
+  if(item){if(!matchLive)enterMatch(true);openPost(item.data)}return;
  }
  if(action==='current'&&game?.board.turn===-1){openPost(Match.snapshot(game));return}
  if(!post)return;
@@ -217,7 +219,7 @@ function postClick(action,arg){
   const next=game.book?'nextHuman':Series.ledger(game).won!==null?'new':'next';
   closePost();matchClick(next);return;
  }
- case 'back':closePost();break;
+ case 'back':matchBack==='#home'?homeOpen():closePost();break;
  case 'jump':postSelect(Number(arg));break;
  case 'key':{
   const k=post.list.filter(x=>['major','review'].includes(x.answer?.kind)).sort((a,b)=>b.answer.diff-a.answer.diff)[0];

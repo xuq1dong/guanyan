@@ -1,6 +1,7 @@
 'use strict';
 const E=makeEngine(),$=x=>document.getElementById(x);
 const icons={
+ home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
  solve:'M3 9V4h5 M16 4h5v5 M21 15v5h-5 M8 20H3v-5 M7 14l3-4 3 3 4-5',
  layers:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
  book:'M5 4a2 2 0 012-2h10a2 2 0 012 2v17l-7-5-7 5z',
@@ -102,6 +103,7 @@ function stored(title=pos.title){
 }
 function setPos(p,which=mode,within=false,openDepth=false,retry=null){
  const v=clean(p);
+ if(atHome){homeHide();history.replaceState(null,'','#'+which)}
  if(matchLive)leaveMatch();
  clear();fieldRetry=retry;deepMode=false;mode=which;pos=v;inRound=within;engineMode='auto';seed=drills[v.drill]?.seed??1928;
  if(p.analysis&&which!=='train'){
@@ -187,13 +189,13 @@ function solve(fallback=false){
  }catch(ex){fail(ex.message)}
 }
 function nav(){
- $('nav').innerHTML=[['solver','牌局求解','solve'],['arrange','起手理牌','layers'],['train','决策训练','target'],['play','整局实战','play']].map(([k,t,i])=>btn('mode:'+k,t,i,(matchLive?'play':mode)===k?'active':'')).join('');
+ homeNav();
+ if(atHome)return;
  if(topicLive){
-  for(const b of $('nav').children)b.classList.toggle('active',b.dataset.a==='mode:train');
   $('tools').innerHTML=btn('topic:help','专项说明','help','','aria-label="专项说明"');return;
  }
  if(matchLive){$('tools').innerHTML=(fieldBranch?'':btn('post:archive','往局复盘','book','', 'aria-label="往局复盘"'))+(post?btn('post:explain','评分说明','help','','aria-label="评分说明"'):btn('match:help','实战说明','help','','aria-label="实战说明"'));return}
- $('tools').innerHTML=btn('library','我的牌谱','book','')+'<i></i>'+btn('help','使用说明','help','');
+ $('tools').innerHTML=btn('library','我的牌谱','book','','aria-label="我的牌谱"')+'<i></i>'+btn('help','使用说明','help','','aria-label="使用说明"');
  const a=mode==='arrange',t=mode==='train';
  $('title').innerHTML=`<div class="row"><h1>${esc(t?'决策训练':a?'起手理牌':pos.title)}</h1>${a?btn('random','换一手','dice','btn mini subtle'):t?btn('mistakes','错题本 '+(load('mistakes',[]).length+fieldPlan(0).pending.length),'book','btn mini subtle'):btn('examples','示例牌局 '+ic('chevron'),'','btn mini subtle')}</div><div class="actions">${t?btn('random',inRound&&roundAt===9&&round?.done.length===10?'本组小结':fieldRetry&&!inRound?'下一道错题':'下一题','skip'):btn('new','新建牌局','plus','ghost')}${btn('save','保存牌局','book')}</div>`;
  if(t)$('title').querySelector('.row').insertAdjacentHTML('beforeend',btn('journal','训练档案','chart','btn mini subtle journal-link'));

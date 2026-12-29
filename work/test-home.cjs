@@ -1,0 +1,51 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const host='http://127.0.0.1:18765/';
+(async()=>{
+ const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--disable-background-networking','--disable-sync','--no-default-browser-check']});
+ try{
+ const p=await b.newPage({viewport:{width:1370,height:860}}),errors=[],bad=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ await p.context().route('**/*',r=>{
+  const url=new URL(r.request().url());
+  if(url.origin===new URL(host).origin||['data:','blob:'].includes(url.protocol))return r.continue();
+  bad.push(url.origin);return r.abort();
+ });
+ p.setDefaultTimeout(5200);
+ const target=s=>p.locator('[data-a="'+s+'"]:visible').last(),click=s=>target(s).click();
+ const fit=async()=>assert(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('dialog[open] .content')].every(e=>e.scrollWidth<=e.clientWidth+1)),'overflow '+p.viewportSize().width);
+ const sizes=async()=>{for(const width of [1200,1024,901,750,650,480,390,320,1370]){await p.setViewportSize({width,height:860});await fit()}};
+ const shot=async name=>p.screenshot({path:__dirname+'/home-'+name+'.png',fullPage:true});
+ const go=async(group,id)=>{await click('hub:'+group);await p.waitForSelector('dialog[open] .hh-list');await click('go:'+id)};
+ await p.goto(host);await p.waitForSelector('#home:visible');
+ await sizes();await shot('start');
+ assert.equal(await p.evaluate(()=>localStorage.length),0);
+ await click('go:demo');await p.waitForSelector('#prDetail');await click('post:back');await p.waitForSelector('#home:visible');
+ assert.equal(await p.locator('.hh-resume').count(),0);
+ assert.equal(await p.evaluate(()=>localStorage.length),0);
+ await p.setViewportSize({width:390,height:850});await shot('phone');
+ await click('try:bomb');await fit();await click('try:reset');await click('try:pass');await sizes();await shot('answer');
+ assert.equal(await p.evaluate(()=>localStorage.length),0);
+ await click('go:team');await p.waitForSelector('#topicHand');await click('hub:home');
+ await click('go:resume');await p.waitForSelector('#topicHand');await click('hub:home');
+ const saved=()=>p.evaluate(()=>load('topic1',null)),prior=await saved();
+ await go('play','random');await p.waitForSelector('#mCards');await click('hub:home');
+ await go('play','human');await p.waitForSelector('#mCards');await click('hub:home');await sizes();await shot('return');
+ await go('review','demo');await p.waitForSelector('#prDetail');await click('hub:home');
+ const snapshot=()=>p.evaluate(()=>['human1','match1','topic1'].map(k=>load(k,null))),before=await snapshot();
+ await click('go:human');await p.waitForSelector('#mCards');await click('hub:home');
+ await click('go:random');await p.waitForSelector('#mCards');await click('hub:home');
+ assert.deepEqual(await snapshot(),before);
+ await go('review','past');await p.waitForSelector('#dialog[open]');await click('close');
+ await go('review','journal');await p.waitForSelector('#dialog[open]');await click('close');
+ await go('review','mistakes');await p.waitForSelector('#fieldBook');await click('close');
+ await go('tools','solver');await p.waitForSelector('.sim-advice');await go('tools','arrange');await p.waitForSelector('.group');
+ await go('learn','train');await p.waitForSelector('.group');await click('hub:home');
+ await go('tools','library');await p.waitForSelector('[data-a="backup"]');await click('close');
+ await go('tools','record');await p.waitForSelector('.record-form');await click('close');
+ await go('learn','drills');await p.waitForSelector('.drillgrid');await click('close');
+ await go('learn','round');await p.waitForSelector('.roundtopics');await click('close');
+ await go('learn','topics');await p.waitForSelector('.tp-tile');assert.deepEqual(await saved(),prior);
+ await click('topic:leave');await p.waitForSelector('#home:visible');await click('hub:guide');await sizes();await click('close');
+ assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);console.log('Home routes, no demo writes, resume, all sections, widths 320–1370 passed');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

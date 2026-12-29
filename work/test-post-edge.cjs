@@ -1,3 +1,4 @@
+const chooseMode=require('./nav-test.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const {E,Match}=require('./match-audit.cjs'),fs=require('fs');
 const url='http://127.0.0.1:18765/';
@@ -27,7 +28,7 @@ function snap(seed){
  await click('post:back');await page.waitForSelector('#mCards');assert.deepEqual(await saved('match1'),initial);
  await click('post:archive');assert.equal(await page.locator('.post-record').count(),0);
  await click('post:demo');await done();
- await click('mode:solver');await page.waitForSelector('.sim-advice');await click('library');
+ await chooseMode(page,'solver');await page.waitForSelector('.sim-advice');await click('library');
  const dl=page.waitForEvent('download');await click('backup');
  const raw=JSON.parse(fs.readFileSync(await (await dl).path(),'utf8'));
  const rows=Array.from({length:21},(_,i)=>({at:1000000000+i,data:snap(5521+i)}));

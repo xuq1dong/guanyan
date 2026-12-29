@@ -78,7 +78,7 @@ function roundMenu(){
  const current=round?.done.length;
  const prompt=round?`<div class="practice-head"><div class="between"><div><b>${topicLabel(round.key)}</b><p class="hint">已练 ${current} / 10　·　${round.done.filter(x=>x.review).length} 题待复盘</p></div>${current===10?btn('reportRound','查看小结','chart','btn mini'):btn('resumeRound','继续练习','play','btn mini')}</div><div class="practice-meter"><i style="width:${current*10}%"></i></div></div>`:'';
  modal('十题小练',`${prompt}<p class="hint">每次从十副不同牌里各抽一手，只选至少两种出法的决策点。保留你当时能看到的手牌和公开记录。${round?'新开一组会替换上组小结，错题本和题库进度保留。':''}</p>
- <div class="roundtopics">${topics.map(([key,t,f])=>btn('newRound:'+key,`<strong>${t}</strong><small>${choicesIndex.filter(f).length.toLocaleString()} 个决策点</small>`,'','roundtopic')).join('')}</div>`,btn('drills','按题号练','book','link')+(round?btn('reportRound','查看本组记录','chart','btn'):btn('close','返回牌桌','','btn')),'bigger rounds');
+ <div class="roundtopics">${topics.map(([key,t,f])=>btn('newRound:'+key,`<strong>${t}</strong><small>${choicesIndex.filter(f).length.toLocaleString()} 个决策点</small>`,'','roundtopic')).join('')}</div>`,btn('drills','按题号练','book','link')+(round?btn('reportRound','查看本组记录','chart','btn'):btn('close',atHome?'返回首页':'返回牌桌','','btn')),'bigger rounds');
 }
 function roundBar(){
  if(!inRound||mode!=='train'||!round)return '';
